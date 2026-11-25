@@ -93,7 +93,11 @@ public class BaitPickup : WorldInteractable
         if (hotbar != null)
             hotbar.Tell(pickedUpText);
         if (pickupSound != null)
+        {
+            if (bait.item != null && bait.item.handlingSound != null)
+                pickupSound.clip = bait.item.handlingSound;
             pickupSound.Play();
+        }
         if (marker != null)
             marker.gameObject.SetActive(false);
     }

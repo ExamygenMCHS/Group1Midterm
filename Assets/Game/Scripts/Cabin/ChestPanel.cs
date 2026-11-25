@@ -204,7 +204,7 @@ public class ChestPanel : MonoBehaviour
             return false;
         bool moved = toChest ? inventory.StoreInChest(crop, harvest, amount) : inventory.TakeFromChest(crop, harvest, amount);
         if (moved)
-            PlayClick();
+            PlayClick(harvest ? crop.harvestItem : crop.seedItem);
         return moved;
     }
 
@@ -236,10 +236,10 @@ public class ChestPanel : MonoBehaviour
         PlayClick();
     }
 
-    private void PlayClick()
+    private void PlayClick(InventoryItemData item = null)
     {
         if (player != null && player.TryGetComponent(out FarmPlayerAudio playerAudio))
-            playerAudio.PlayUiClick();
+            playerAudio.PlayItemSound(item);
     }
 
     // ---------------------------------------------------------------- showing the stacks

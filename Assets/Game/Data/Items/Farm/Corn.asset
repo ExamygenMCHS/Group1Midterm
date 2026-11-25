@@ -17,5 +17,6 @@ MonoBehaviour:
   sellPrice: 55
   itemType: 2
   interactionType: 2
+  handlingSound: {fileID: 8300000, guid: 3cc2f9ba965a4803ae2529c681e6f2bd, type: 3}
   itemSprite: {fileID: -2061961366961236522, guid: 0bb63f28aeae42848aebf8b0037f226f, type: 3}
   stackable: 1

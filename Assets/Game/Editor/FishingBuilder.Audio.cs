@@ -124,11 +124,12 @@ public static partial class FishingBuilder
         cast.Finish(0.38f, 0.01f, 0.06f);
         SaveWav("Cast", cast);
 
-        //bobber land: a soft plop
-        var plop = new Synth(0.3f, 2);
-        plop.Tone(0f, 0.16f, 620f, 170f, 1f, 0.002f, 2.5f);
-        plop.NoiseBurst(0.005f, 0.22f, 2500f, 700f, 0.35f, 0.003f, 2.5f, 300f);
-        plop.Finish(0.38f);
+        //One droplet: the initial tap followed by the rising resonance of the air bubble.
+        var plop = new Synth(0.20f, 2);
+        plop.NoiseBurst(0f, 0.033f, 3400f, 1200f, 0.32f, 0.002f, 2f);
+        plop.Tone(0.004f, 0.055f, 290f, 190f, 0.40f, 0.002f);
+        plop.Tone(0.013f, 0.105f, 720f, 1670f, 1f, 0.008f, 2.3f, 0.09f);
+        plop.Finish(0.39f);
         SaveWav("Bobber Land", plop);
 
         //nibble: a tiny water blip
@@ -165,13 +166,17 @@ public static partial class FishingBuilder
         surge.Finish(0.42f);
         SaveWav("Surge", surge);
 
-        //reel loop: 0.5 s of steady reel clicks over a whirr with a whole number of cycles, so it loops seamlessly
-        var reel = new Synth(0.5f, 7);
-        for (int i = 0; i < 12; i++)
-            reel.Click(i * (0.5f / 12f) + 0.002f, 2600f + (i % 2) * 300f, 0.5f, 0.007f);
-        for (int i = 0; i < reel.N; i++)
-            reel.s[i] += 0.04f * Mathf.Sin(2f * Mathf.PI * 440f * Synth.T(i)) * (0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * 24f * Synth.T(i)));
-        reel.Finish(0.30f, 0f, 0f, true);
+        //Sixteen ratchet teeth per handle turn. The pawl and spool resonate briefly after each click.
+        var reel = new Synth(0.64f, 7);
+        for (int i = 0; i < 16; i++)
+        {
+            float toothTime = 0.002f + i * 0.04f;
+            float accent = 0.74f + 0.26f * Mathf.Cos(i * Mathf.PI / 8f);
+            reel.Click(toothTime, 2300f + 230f * (i % 3), accent, 0.010f);
+            reel.Tone(toothTime + 0.001f, 0.027f, 570f, 495f, 0.28f * accent, 0.001f);
+            reel.NoiseBurst(toothTime + 0.005f, 0.029f, 2900f, 1300f, 0.16f, 0.004f);
+        }
+        reel.Finish(0.40f, 0f, 0f, true);
         SaveWav("Reel Loop", reel);
 
         //line snap: a crack, a high ping and a whip of air
@@ -194,13 +199,23 @@ public static partial class FishingBuilder
         zip.Finish(0.34f);
         SaveWav("Reel In", zip);
 
-        //catch: a warm three-note rise (C, E, G)
-        var ok = new Synth(0.8f, 10);
-        float[] notes = { 523.25f, 659.25f, 783.99f };
-        for (int i = 0; i < 3; i++)
-            ok.Tone(i * 0.12f, i == 2 ? 0.55f : 0.32f, notes[i], notes[i], 1f, 0.008f, 1.8f, 0.25f);
-        ok.Finish(0.40f, 0.004f, 0.05f);
-        SaveWav("Catch", ok);
+        //Two distinct strokes as the fish breaks the surface and its tail slaps back down.
+        AudioClip water = Load<AudioClip>("Assets/Game/Audio/Quick Water Slosh.wav");
+        int secondStroke = Mathf.RoundToInt(0.31f * Rate);
+        var caught = new Synth(0.31f + water.length + 0.04f, 10);
+        float[] stroke = new float[water.samples];
+        if (!water.GetData(stroke, 0))
+            throw new InvalidOperationException("The catch sound needs readable mono slosh samples.");
+        for (int i = 0; i < stroke.Length; i++)
+        {
+            caught.s[i] += stroke[i];
+            caught.s[secondStroke + i] += stroke[i] * 0.72f;
+        }
+        caught.Tone(0.012f, 0.12f, 215f, 105f, 0.16f, 0.003f);
+        caught.NoiseBurst(0.32f, 0.19f, 3600f, 700f, 0.20f, 0.012f);
+        caught.Tone(0.355f, 0.07f, 520f, 910f, 0.09f, 0.005f);
+        caught.Finish(0.48f);
+        SaveWav("Catch", caught);
 
         //trophy: a fuller five-note fanfare (G, C, E, G, C) with a held last note
         var trophy = new Synth(1.4f, 11);

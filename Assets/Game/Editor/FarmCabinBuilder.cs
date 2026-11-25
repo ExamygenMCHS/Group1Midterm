@@ -304,6 +304,9 @@ public static class FarmCabinBuilder
         hide.GetArrayElementAtIndex(1).objectReferenceValue = upper;
         so.FindProperty("interior").boundsValue = new Bounds(new Vector3(0f, 1f, 0f), new Vector3(inX * 2f, 2f, inZ * 2f));
         so.FindProperty("doorHinge").objectReferenceValue = front.Find("Door/Door Hinge");
+        so.FindProperty("cabinAudio").objectReferenceValue = root.GetComponentInChildren<StorageChest>().GetComponent<AudioSource>();
+        so.FindProperty("doorOpenSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Open.wav");
+        so.FindProperty("doorCloseSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Close.wav");
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -485,8 +488,8 @@ public static class FarmCabinBuilder
         var so = new SerializedObject(storage);
         so.FindProperty("lid").objectReferenceValue = lid;
         so.FindProperty("chestAudio").objectReferenceValue = audio;
-        so.FindProperty("openSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Bag Open.wav");
-        so.FindProperty("closeSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Bag Close.wav");
+        so.FindProperty("openSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Chest Open.wav");
+        so.FindProperty("closeSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Chest Close.wav");
         so.FindProperty("windowStyle.font").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
         so.FindProperty("windowStyle.rounded").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Art/Sprites/UIRounded.png");

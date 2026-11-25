@@ -3812,6 +3812,9 @@ MonoBehaviour:
   doorOpenAngle: -105
   doorOpenDistance: 1.6
   doorSpeed: 300
+  cabinAudio: {fileID: 8459817975802085711}
+  doorOpenSound: {fileID: 8300000, guid: 8bac4b0f88104d88b2fa412ab6f53b28, type: 3}
+  doorCloseSound: {fileID: 8300000, guid: 7df1817972c24006bddc16f0f9e6f405, type: 3}
 --- !u!1 &1309431008595153460
 GameObject:
   m_ObjectHideFlags: 0
@@ -12246,8 +12249,8 @@ MonoBehaviour:
   openAngle: -70
   lidSpeed: 360
   chestAudio: {fileID: 8459817975802085711}
-  openSound: {fileID: 8300000, guid: b399809e5b5f4df2bb20cef9de546434, type: 3}
-  closeSound: {fileID: 8300000, guid: 00b97469ddbe4ad6b8515d663c3ac85c, type: 3}
+  openSound: {fileID: 8300000, guid: d502a7e4321e43bbaa9a6404313bfb8d, type: 3}
+  closeSound: {fileID: 8300000, guid: 0f6427ca8436435cb1283e21d72a4740, type: 3}
   windowStyle:
     font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
     rounded: {fileID: 21300000, guid: b360484f4156dfa468a9039d5b0ec497, type: 3}

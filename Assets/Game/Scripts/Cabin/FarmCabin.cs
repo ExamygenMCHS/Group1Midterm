@@ -27,6 +27,10 @@ public class FarmCabin : MonoBehaviour
     [SerializeField]
     private float doorSpeed = 300f;//degrees per second
 
+    [SerializeField] private AudioSource cabinAudio;
+    [SerializeField] private AudioClip doorOpenSound;
+    [SerializeField] private AudioClip doorCloseSound;
+
     private readonly List<Renderer> hidden = new List<Renderer>();
     private Transform player;
     private bool inside;
@@ -65,8 +69,16 @@ public class FarmCabin : MonoBehaviour
         Vector3 offset = player.position - doorHinge.position;
         offset.y = 0f;
         bool near = offset.magnitude < doorOpenDistance;
+        float previousAngle = doorAngle;
         doorAngle = Mathf.MoveTowards(doorAngle, near ? doorOpenAngle : 0f, doorSpeed * Time.deltaTime);
         doorHinge.localRotation = Quaternion.Euler(0f, doorAngle, 0f);
+        if (doorAngle != previousAngle && cabinAudio != null)
+        {
+            if (previousAngle == 0f && doorOpenSound != null)
+                cabinAudio.PlayOneShot(doorOpenSound);
+            else if (doorAngle == 0f && doorCloseSound != null)
+                cabinAudio.PlayOneShot(doorCloseSound);
+        }
     }
 
     //true when a world position is inside the walls (height does not matter)

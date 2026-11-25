@@ -25,6 +25,7 @@ public static partial class FishingBuilder
         item.buyPrice = buy;
         item.sellPrice = sell;
         item.itemSprite = Spr(sprite);
+        item.handlingSound = Load<AudioClip>("Assets/Game/Audio/Inventory/" + name + ".wav");
         item.stackable = stackable;
         item.maxStack = 0;
         EditorUtility.SetDirty(item);

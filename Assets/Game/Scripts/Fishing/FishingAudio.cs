@@ -94,7 +94,12 @@ public class FishingAudio : MonoBehaviour
     private void OnHooked() { Play(hookSound, false); }
     private void OnSurgeWarning() { Play(surgeSound, true); }
     private void OnSnapped() { Play(snapSound, false); }
-    private void OnBaitChanged() { Play(baitSound, false); }
+    private void OnBaitChanged()
+    {
+        BaitData bait = fishing.GetBait();
+        AudioClip handling = bait != null && bait.item != null ? bait.item.handlingSound : null;
+        Play(handling != null ? handling : baitSound, false);
+    }
     private void OnRefused() { Play(refusedSound, false); }
 
     private void OnCaught(FishingControl.Catch caught)

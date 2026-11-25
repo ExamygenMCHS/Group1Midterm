@@ -242,6 +242,44 @@ public class FishingTests : HW6TestBase
     }
 
     [UnityTest]
+    public IEnumerator RodPlaysTheLandingDropReelAndCatchInOrder()
+    {
+        yield return StandByThePondWithTheRod();
+        FishingControl fishing = Fishing();
+        var rig = Object.FindAnyObjectByType<FishingAudio>();
+        var shots = (AudioSource)Get(rig, "oneShots");
+        var reel = (AudioSource)Get(rig, "reelLoop");
+        Assert.AreEqual("Bobber Land", ((AudioClip)Get(rig, "landSound")).name);
+        Assert.AreEqual("Catch", ((AudioClip)Get(rig, "catchSound")).name);
+        Assert.AreEqual("Reel Loop", reel.clip.name);
+        Assert.IsTrue(reel.loop);
+        Assert.IsFalse(reel.isPlaying);
+
+        //Isolate the droplet from the cast and the catch from the last splash of the fight.
+        fishing.castEvent.AddListener(shots.Stop);
+        fishing.fishingStateChangedEvent.AddListener(() =>
+        {
+            if (fishing.GetFishingState() == FishingControl.FishingState.Landing)
+                shots.Stop();
+        });
+        bool heardDrop = false;
+        bool heardCatch = false;
+        fishing.bobberLandedEvent.AddListener(() => heardDrop = shots.isPlaying);
+        fishing.fishCaughtEvent.AddListener(caught => heardCatch = shots.isPlaying);
+        yield return CastForABite(Fish("Crappie"), 1.4f, OpenWater);
+        Assert.IsTrue(heardDrop);
+        Assert.IsTrue(fishing.TryHook());
+        fishing.SetReeling(true);
+        yield return new WaitForSeconds(0.12f);
+        Assert.IsTrue(reel.isPlaying);
+        Assert.Greater(reel.volume, 0f);
+        yield return FightCleanly();
+        Assert.IsTrue(heardCatch);
+        yield return WaitFor(FishingControl.FishingState.Aiming, 4f);
+        Assert.IsFalse(reel.isPlaying);
+    }
+
+    [UnityTest]
     public IEnumerator Worm_IsEatenByABite_ButALureIsNot()
     {
         yield return StandByThePondWithTheRod(false);

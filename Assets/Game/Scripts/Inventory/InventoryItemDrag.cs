@@ -42,7 +42,7 @@ public class InventoryItemDrag : MonoBehaviour,IBeginDragHandler,IDragHandler,IE
             Debug.Log("End Drag");
         transform.SetParent(parentAfterDrag);
         if (sourceSlot != null && parentAfterDrag != sourceSlot.transform)
-            GetComponentInParent<FarmBag>()?.PlayItemMoved();
+            GetComponentInParent<FarmBag>()?.PlayItemMoved(GetComponent<InventoryItem>().itemData);
         ReleaseSourceSlot();
 
         //enable the item detecting the mouse click raycast so that it can be picked up again

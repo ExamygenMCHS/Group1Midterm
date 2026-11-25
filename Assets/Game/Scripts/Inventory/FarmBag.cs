@@ -349,10 +349,10 @@ public class FarmBag : MonoBehaviour
         return inventoryManager.inventoryMain.activeSelf;
     }
 
-    public void PlayItemMoved()
+    public void PlayItemMoved(InventoryItemData item)
     {
         if (hotbar != null && hotbar.TryGetComponent(out FarmPlayerAudio playerAudio))
-            playerAudio.PlayUiClick();
+            playerAudio.PlayItemSound(item);
     }
 
     //opens or closes the main bag (what the bag button and the dark background do)

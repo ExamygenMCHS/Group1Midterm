@@ -141,7 +141,7 @@ public class Hotbar : MonoBehaviour
     public void SelectSlot(int index)
     {
         if (SetSelectedSlot(index) && playerAudio != null)
-            playerAudio.PlayUiClick();
+            playerAudio.PlayItemSound(slots[selected].item);
     }
 
     private bool SetSelectedSlot(int index)

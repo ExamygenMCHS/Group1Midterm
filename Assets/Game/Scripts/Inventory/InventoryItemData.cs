@@ -12,6 +12,9 @@ public class InventoryItemData : ScriptableObject
     public ItemType itemType;
     public InteractionType interactionType;
 
+    [Tooltip("Played when the farmer picks up, selects or moves this item.")]
+    public AudioClip handlingSound;
+
     [Header("UI")]
     //sprites used by the inventory
     public Sprite itemSprite;

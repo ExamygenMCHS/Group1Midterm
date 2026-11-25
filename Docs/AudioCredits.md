@@ -9,7 +9,7 @@ These sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 
 | Plant Seed | [Paper Rustle by BenjaminNelan](https://freesound.org/people/BenjaminNelan/sounds/353125/) layered with [Pouring grain or seeds by lucasfuchs](https://freesound.org/people/lucasfuchs/sounds/556974/) |
 | Harvest Crop | [Plant_Harvest_01 by Valenspire](https://freesound.org/people/Valenspire/sounds/699490/) |
 | Water Soil | [Watering with a Watering Can by Bricklover](https://freesound.org/people/Bricklover/sounds/532890/) |
-| Refill Can | [Scooping Water with Plastic Watering Can by qubodup](https://freesound.org/people/qubodup/sounds/210424/) |
+| Refill Can (watering can equip) | [Scooping Water with Plastic Watering Can by qubodup](https://freesound.org/people/qubodup/sounds/210424/) |
 | Action Blocked | [pong sound effect ui button by Troube](https://freesound.org/people/Troube/sounds/686543/) |
 | Till Soil | [Shovel_dirt.wav by dr19](https://freesound.org/people/dr19/sounds/353907/) |
 | Get Into Bed and Get Out Of Bed | [Mattress by Artistic_Dragonborn](https://freesound.org/people/Artistic_Dragonborn/sounds/831457/) |
@@ -24,3 +24,5 @@ These sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 
 | Collision Crash | [Car Crash by squareal](https://freesound.org/people/squareal/sounds/237375/) |
 | Collision Scrape | [sliding metal by Planish](https://freesound.org/people/Planish/sounds/729589/) |
 | Delivery Complete | [GASP_Chimes_Success_2.wav by Rob_Marion](https://freesound.org/people/Rob_Marion/sounds/541981/) |
+
+The seed packets and harvest handling sounds mix short edits of Plant Seed and Harvest Crop with grain taps, husk rustles and knocks. The hoe uses a short edit of Till Soil. Quick Water Slosh combines Water Soil and Refill Can. The catch uses two strokes of Quick Water Slosh, and the fish and worm handling sounds use Water Soil. The cabin floorboards layer Farm Step with wooden impacts. The remaining inventory, cabin door, chest, reel and droplet effects use original synthesized sounds.

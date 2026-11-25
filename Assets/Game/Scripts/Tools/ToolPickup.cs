@@ -111,7 +111,12 @@ public class ToolPickup : WorldInteractable
             hotbar.Tell("You picked up the " + Hotbar.ItemName(tool) + " (slot " + Hotbar.KeyTag(slot.ToString()) + ")! " + usageText);
         }
         if (pickupSound != null)
+        {
+            InventoryItemData item = hotbar != null ? hotbar.GetBag()?.ToolItem(tool) : null;
+            if (item != null && item.handlingSound != null)
+                pickupSound.clip = item.handlingSound;
             pickupSound.Play();
+        }
         if (marker != null)
             marker.gameObject.SetActive(false);
     }

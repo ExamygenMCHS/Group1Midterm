@@ -8,6 +8,7 @@ public class FarmPlayerAudio : MonoBehaviour
     [SerializeField] private AudioClip[] grassSteps;
     [SerializeField] private AudioClip[] snowSteps;
     [SerializeField] private AudioClip[] iceSteps;
+    [SerializeField] private AudioClip[] woodSteps;
     [SerializeField] private AudioClip bedIn;
     [SerializeField] private AudioClip bedOut;
     [SerializeField] private AudioClip bagOpen;
@@ -20,6 +21,7 @@ public class FarmPlayerAudio : MonoBehaviour
     private CapsuleCollider body;
     private PlayerEnergy energy;
     private FarmBag bag;
+    private FarmCabin cabin;
     private Vector3 previousPosition;
     private float distanceSinceStep;
     private int stepIndex;
@@ -29,6 +31,7 @@ public class FarmPlayerAudio : MonoBehaviour
     {
         source = GetComponent<AudioSource>();
         movement = GetComponent<PlayerMove>();
+        cabin = FindAnyObjectByType<FarmCabin>();
         body = GetComponent<CapsuleCollider>();
         energy = GetComponent<PlayerEnergy>();
         bag = GetComponent<Hotbar>()?.GetBag();
@@ -81,10 +84,20 @@ public class FarmPlayerAudio : MonoBehaviour
     private void PlayStep(Vector3 position)
     {
         AudioClip[] steps = grassSteps;
-        if (calendar != null && calendar.IsWinter())
+        if (cabin != null && cabin.Contains(position) && woodSteps != null && woodSteps.Length > 0)
+            steps = woodSteps;
+        else if (calendar != null && calendar.IsWinter())
             steps = pond != null && pond.IsOverWater(position) ? iceSteps : snowSteps;
         if (steps != null && steps.Length > 0)
             Play(steps[stepIndex++ % steps.Length]);
+    }
+
+    public void PlayItemSound(InventoryItemData item)
+    {
+        if (item != null && item.handlingSound != null)
+            Play(item.handlingSound);
+        else
+            PlayUiClick();
     }
 
     public void PlayUiClick()
