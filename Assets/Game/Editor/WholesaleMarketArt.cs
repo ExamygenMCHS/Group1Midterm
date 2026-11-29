@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // Scene-only dressing: the market's transactions and screen-space controls stay owned by WholesaleMarket.
 public static class WholesaleMarketArt
@@ -37,9 +38,9 @@ public static class WholesaleMarketArt
 
         foreach (Transform child in market.Cast<Transform>().ToArray())
             if (child.name == "Crate" || child.name == "Stacked crate") Object.DestroyImmediate(child.gameObject);
-        // Keep the original stall and truck. A smaller yard reveals a meadow rather than an endless beige plane.
-        market.Find("Yard").localScale = new Vector3(24, .2f, 19);
-        market.Find("Yard").localPosition = new Vector3(1, -.12f, 2);
+        // The gravel apron meets the shoulder of the road in the receiving-yard prefab.
+        market.Find("Yard").localScale = new Vector3(20, .12f, 11);
+        market.Find("Yard").localPosition = new Vector3(1, -.071f, .5f);
         market.Find("Meadow").localPosition = new Vector3(0, -.22f, 0);
         market.Find("Meadow").GetComponent<Renderer>().sharedMaterial = Mat("MarketGrass", "#7B9560");
         market.Find("Counter").GetComponent<Renderer>().sharedMaterial = Mat("CounterSage", "#71846A");
@@ -83,14 +84,8 @@ public static class WholesaleMarketArt
         for (int i = 0; i < 11; i++) Prop("Fence_Middle", new Vector3(-9 + i * 1.8f, 0, 8.5f), 1, 0);
         for (int i = 0; i < 5; i++) Prop("Fence_Middle", new Vector3(-9.8f, 0, -1 + i * 1.8f), 1, 90);
         var random = new System.Random(485);
-        for (int i = 0; i < 20; i++)
-        {
-            float x = -18 + i * 2.2f;
-            Prop("Tree", new Vector3(x, -.1f, 11 + (float)random.NextDouble() * 8), 1.3f + (float)random.NextDouble(), i * 51);
-        }
-        Prop("Tree", new Vector3(-7.4f, 0, 4), 1.55f, 10);
-        Prop("Tree", new Vector3(10.8f, 0, 6), 1.8f, 70);
-        for (int i = 0; i < 7; i++) Prop("Mountain", new Vector3(-36 + i * 13, -.4f, 43 + i % 2 * 9), 4 + i % 3, i * 42);
+        var yard = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "ValleyReceivingYard.prefab");
+        PrefabUtility.InstantiatePrefab(yard, dressing);
         for (int i = 0; i < 70; i++)
         {
             float x = -11 + (float)random.NextDouble() * 22;
@@ -137,7 +132,10 @@ public static class WholesaleMarketArt
         cam.transform.position = new Vector3(-9.5f, 5.4f, -13.5f);
         cam.transform.LookAt(new Vector3(1.8f, 1.6f, 2));
         cam.transform.position += cam.transform.right * 3.7f;
+        cam.transform.position += cam.transform.forward * 1.1f;
         cam.fieldOfView = 45;
+        cam.clearFlags = CameraClearFlags.Skybox;
+        RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/FarmSky.mat");
         cam.lensShift = new Vector2(.16f, 0);
         cam.backgroundColor = new Color(.72f, .81f, .82f);
         RenderSettings.fog = true;
@@ -145,11 +143,45 @@ public static class WholesaleMarketArt
         RenderSettings.fogStartDistance = 32;
         RenderSettings.fogEndDistance = 115;
         RenderSettings.fogColor = cam.backgroundColor;
+        StyleReceipt(scene.GetRootGameObjects().Single(g => g.name == "Market Canvas").transform.Find("Panel"));
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
         Debug.Log("Wholesale market dressed with Lite Farm Pack props; GUI and sale wiring preserved.");
+    }
+
+    static void StyleReceipt(Transform panel)
+    {
+        var paper = panel.GetComponent<Image>();
+        paper.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "DeliveryReceipt.png");
+        paper.color = Color.white;
+
+        var ink = new Color32(56, 68, 54, 255);
+        var green = new Color32(32, 77, 61, 255);
+        var ivory = new Color32(255, 244, 223, 255);
+        StyleType(panel.Find("Title"), ivory, 32, true);
+        var receipt = panel.Find("Receipt");
+        receipt.GetComponent<RectTransform>().anchoredPosition = new Vector2(24, -93);
+        StyleType(receipt, ink, 21, false);
+        StyleType(panel.Find("Total"), green, 26, true);
+        StyleType(panel.Find("FundAmount"), new Color32(101, 89, 69, 255), 20, false);
+
+        var sell = panel.Find("Sell");
+        sell.GetComponent<Image>().color = new Color32(53, 90, 70, 255);
+        StyleType(sell.Find("Label"), new Color32(255, 245, 223, 255), 20, true);
+        var home = panel.Find("Back to the Farm");
+        home.GetComponent<Image>().color = new Color32(223, 210, 182, 255);
+        StyleType(home.Find("Label"), new Color32(53, 70, 54, 255), 20, true);
+    }
+
+    static void StyleType(Transform target, Color32 ink, int size, bool bold)
+    {
+        var label = target.GetComponent<TMP_Text>();
+        label.fontSharedMaterial = label.font.material;
+        label.color = ink;
+        label.fontSize = size;
+        label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
     }
 
     static GameObject Prop(string name, Vector3 position, float scale, float yaw)
