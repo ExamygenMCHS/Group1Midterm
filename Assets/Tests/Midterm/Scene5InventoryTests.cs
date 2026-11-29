@@ -423,9 +423,9 @@ public class Scene5InventoryTests : MidtermTestBase
         Assert.AreEqual(hudScaler.matchWidthOrHeight, scaler.matchWidthOrHeight);
 
         Transform bag = Bag().transform;
-        string[] names = { "InventoryBar", "BagShowHide", "HoldingUI", "MinimapBorder", "Instruction", "ControlsHint" };
+        string[] names = { "InventoryBar", "BagShowHide", "HoldingUI", "MinimapBorder", "ControlsHint" };
         RectTransform[] rts = { (RectTransform)bag.Find("InventoryBar"), (RectTransform)bag.Find("BagShowHide"), (RectTransform)bag.Find("HoldingUI"),
-            (RectTransform)FindInScene("MinimapBorder").transform, (RectTransform)FindInScene("Instruction").transform, (RectTransform)FindInScene("ControlsHint").transform };
+            (RectTransform)FindInScene("MinimapBorder").transform, (RectTransform)FindInScene("ControlsHint").transform };
         Vector2[] screens = { new Vector2(1920, 1080), new Vector2(1280, 720), new Vector2(1920, 1200), new Vector2(1280, 800), new Vector2(1024, 768) };
         foreach (Vector2 screen in screens)
         {

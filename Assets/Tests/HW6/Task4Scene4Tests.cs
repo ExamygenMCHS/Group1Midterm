@@ -56,7 +56,7 @@ public class Task4Scene4Tests : HW6TestBase
         yield return LoadFarmWith(false);
         AdvanceDays(7); // a new game starts in spring; pumpkins are planted from summer on
         Assert.AreEqual("Summer", Season());
-        Assert.AreEqual(2, (int)Call(PlantManagerScript(), "GetCropCount"));
+        Assert.AreEqual(8, (int)Call(PlantManagerScript(), "GetCropCount"), "the farm offers all eight crops");
         Assert.AreEqual(3, SeedsOf("Sunflower"));
         Hold("SeedBag", Crop("Pumpkin")); // the pumpkin seed slot
         yield return null;

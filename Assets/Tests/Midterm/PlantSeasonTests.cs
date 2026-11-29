@@ -182,7 +182,7 @@ public class PlantSeasonTests : MidtermTestBase
     {
         yield return LoadFarmInSummer(); // Load uses the build name; the player brings 4 pumpkin seeds
 
-        Assert.AreEqual(2, (int)Call(PlantManagerScript(), "GetCropCount"));
+        Assert.AreEqual(8, (int)Call(PlantManagerScript(), "GetCropCount"), "the farm offers all eight crops");
         var tile = Tiles()[0];
         Hold("SeedBag", Crop("Pumpkin"));
         yield return PlantOn(tile);

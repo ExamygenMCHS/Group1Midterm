@@ -81,7 +81,7 @@ public class Task5InventorySafetyTests : MidtermTestBase
     {
         StartSession(int.MaxValue - 5, 0);
         AddHarvest("Sunflower", 1);
-        yield return Load(Farm);
+        yield return Load(Farm, withTools: false); // a fund this big fills every bag slot with coins, so no room for tools
         yield return OpenShop();
         var store = Shop();
         Assert.IsFalse(store.SellHarvest((PlantData)Crop("Sunflower"), 1));
