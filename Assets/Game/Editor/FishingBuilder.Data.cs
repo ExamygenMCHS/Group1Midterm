@@ -93,21 +93,21 @@ public static partial class FishingBuilder
         InventoryItemData cat = Item("Catfish", ItemType.harvest, InteractionType.sell, 0, 16, "IconCatfish", true);
 
         //a lure lasts LureCasts casts, then the lure turns into an old lure (with a fresh LureCasts) and the old lure breaks
-        BaitData lureBait = Bait("Lure", lure, true, LureCasts, 45, new Vector2(5f, 11f), 0.62f, 1.0f, HookPrefabName("Lure"));
-        BaitData worm = Bait("Worm", worms, false, 0, 2, new Vector2(3f, 7f), 0.9f, 1.3f, HookPrefabName("Worm"));
-        BaitData old = Bait("Old Lure", oldLureItem, true, LureCasts, 0, new Vector2(7f, 14f), 0.5f, 1.6f, HookPrefabName("Old Lure"));
+        BaitData lureBait = Bait("Lure", lure, true, LureCasts, 45, new Vector2(2.5f, 5.5f), 0.75f, 1.0f, HookPrefabName("Lure"));
+        BaitData worm = Bait("Worm", worms, false, 0, 2, new Vector2(1.5f, 3.5f), 0.95f, 1.3f, HookPrefabName("Worm"));
+        BaitData old = Bait("Old Lure", oldLureItem, true, LureCasts, 0, new Vector2(3.5f, 7f), 0.62f, 1.6f, HookPrefabName("Old Lure"));
         lureBait.wornInto = old;
         old.wornInto = null;
         worm.wornInto = null;
 
         Fish("Largemouth Bass", bass, 1.0f, 8.0f, 5.0f, 6, new[] { Taste(old, 3f), Taste(lureBait, 5f, 0.7f), Taste(worm, 1.5f) },
-            1f, 1.7f, 1f, 0.4f, 0.75f, 1, 1.0f, new Vector2(2.4f, 4.2f), new Vector2(0.5f, 0.9f), new Vector2(0.30f, 0.62f));
+            1f, 1.7f, 1f, 0.4f, 0.75f, 1, 1.0f, new Vector2(1.8f, 3.2f), new Vector2(0.5f, 0.9f), new Vector2(0.30f, 0.62f));
         Fish("Bluegill", gill, 0.2f, 1.2f, 1.0f, 7, new[] { Taste(old, 2f), Taste(lureBait, 1.5f), Taste(worm, 5f) },
-            0.8f, 1.3f, 0.8f, 1.3f, 1.0f, 2, 0.45f, new Vector2(1.5f, 2.2f), new Vector2(0.35f, 0.6f), new Vector2(0.13f, 0.26f));
+            0.8f, 1.3f, 0.8f, 1.3f, 1.0f, 2, 0.45f, new Vector2(1.1f, 1.7f), new Vector2(0.35f, 0.6f), new Vector2(0.13f, 0.26f));
         Fish("Crappie", crappie, 0.4f, 2.2f, 1.8f, 7, new[] { Taste(old, 3f), Taste(lureBait, 4f), Taste(worm, 2f) },
-            1.2f, 1.2f, 1.2f, 1.6f, 0.9f, 2, 0.6f, new Vector2(1.7f, 2.6f), new Vector2(0.4f, 0.7f), new Vector2(0.18f, 0.36f));
+            1.2f, 1.2f, 1.2f, 1.6f, 0.9f, 2, 0.6f, new Vector2(1.3f, 2.0f), new Vector2(0.4f, 0.7f), new Vector2(0.18f, 0.36f));
         Fish("Catfish", cat, 1.5f, 12.0f, 8.0f, 4, new[] { Taste(old, 0.6f), Taste(lureBait, 0.5f), Taste(worm, 4f) },
-            1.7f, 0.8f, 2.0f, 0.6f, 0.85f, 1, 0.9f, new Vector2(2.8f, 4.6f), new Vector2(0.7f, 1.1f), new Vector2(0.34f, 0.75f));
+            1.7f, 0.8f, 2.0f, 0.6f, 0.85f, 1, 0.9f, new Vector2(2.1f, 3.5f), new Vector2(0.7f, 1.1f), new Vector2(0.34f, 0.75f));
         return "data: 8 items, 3 baits, 4 fish";
     }
 

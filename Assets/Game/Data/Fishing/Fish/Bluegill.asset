@@ -35,7 +35,7 @@ MonoBehaviour:
   biteWindowSeconds: 1
   maxNibbles: 2
   strength: 0.45
-  fightSeconds: {x: 1.5, y: 2.2}
+  fightSeconds: {x: 1.1, y: 1.7}
   surgeSeconds: {x: 0.35, y: 0.6}
   modelPrefab: {fileID: 2158513839279394638, guid: ee7e88a57be7e964fb35f304d7f1feb9, type: 3}
   lengthMetres: {x: 0.13, y: 0.26}

@@ -18,7 +18,7 @@ MonoBehaviour:
   durability: 0
   wornInto: {fileID: 0}
   price: 2
-  waitSeconds: {x: 3, y: 7}
-  biteChance: 0.9
+  waitSeconds: {x: 1.5, y: 3.5}
+  biteChance: 0.95
   sizeSkew: 1.3
   hookModel: {fileID: 8083474214813033649, guid: 0028139e613b2564299e0d984406ab8f, type: 3}
