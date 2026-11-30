@@ -1,4 +1,14 @@
-# Sound effect credits
+# Audio credits
+
+## Music and ambience
+
+| In-game use | Recording | License and edits |
+| --- | --- | --- |
+| Farm, intro and market theme, quieter on the delivery road | [Etirwer (Looped) by Kistol](https://opengameart.org/content/etirwer) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses the composer's full stereo nylon-guitar loop. |
+| Daytime farm birds | [Park ambiences by Thimras](https://opengameart.org/content/park-ambiences), bird recording | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). A 74-second loop from the recording of birds in trees in Adelaide, with low rumble filtered and the ends crossfaded. |
+| Mountain delivery wind | [Park ambiences by Thimras](https://opengameart.org/content/park-ambiences), wind recording | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). A 59-second loop from the open-field recording, filtered and crossfaded. It grows louder with truck speed. |
+
+## Sound effects
 
 These sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses short edits of the sources below, mixed to mono with fades and adjusted levels.
 
