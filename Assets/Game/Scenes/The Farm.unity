@@ -9630,7 +9630,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightControl
   sunLight: {fileID: 410087040}
-  cycleLengthInSeconds: 15
+  cycleLengthInSeconds: 30
   DaysPassedInGame: 1
   dayLable: {fileID: 0}
   timeSpeed: 1
@@ -9686,7 +9686,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TimeFastForward
   dayNightControl: {fileID: 1248295910}
   fastForwardKey: 20
-  fastForwardSpeed: 6
+  fastForwardSpeed: 12
 --- !u!1 &1272044603
 GameObject:
   m_ObjectHideFlags: 0

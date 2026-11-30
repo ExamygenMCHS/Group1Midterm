@@ -22,7 +22,7 @@ public class EnergySettings : ScriptableObject
     [Tooltip("PlayerMove forwardSpeed and sidewaySpeed")]
     public float playerSpeed = 2.75f;
     [Tooltip("DayNightControl cycleLengthInSeconds: real seconds per in-game day")]
-    public float dayLengthInSeconds = 15f;
+    public float dayLengthInSeconds = 30f;
     [Tooltip("FarmTileControl daysUntilRevert: in-game days without interaction before watered goes back to dry soil, and dry soil back to grass")]
     public int daysUntilTileReverts = 4;
 
