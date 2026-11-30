@@ -43,6 +43,7 @@ public class Plant : MonoBehaviour
             daysToMature = crop.daysToMature;
         }
         plantStage = PlantStage.Planted;//start as a small plant
+        QuestBoard.Report(QuestType.Plant, crop, 1);//quest board: a seed was planted
         UpdatePlantModel();
 
         //listen to the same day passed event as the farm tiles
@@ -136,6 +137,7 @@ public class Plant : MonoBehaviour
             return false;
         plantStage = PlantStage.Harvested;
         plantRemovedEvent.Invoke();
+        QuestBoard.Report(QuestType.Harvest, crop, 1);//quest board: a crop was harvested
         StartCoroutine(RemoveAfter(0.18f, false));
         return true;
     }

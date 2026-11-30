@@ -3944,6 +3944,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 426256569}
   m_CullTransparentMesh: 1
+--- !u!1 &427655312 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5121057741566514747, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+  m_PrefabInstance: {fileID: 1469750285}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &427655315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 427655312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1bd1763a5b18124aae9a72fe2735d75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmGame::QuestBoardPopup
+  player: {fileID: 431992755}
+  playerTag: Player
+  showDistance: 1
+  hideDistance: 1
+  screenOffset: {x: 24, y: 0}
+  fadeSpeed: 8
+  sortingOrder: 50
 --- !u!1 &431992750
 GameObject:
   m_ObjectHideFlags: 0
@@ -10703,6 +10727,154 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1465871929}
   m_CullTransparentMesh: 1
+--- !u!1001 &1469750285
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 283514893634408919, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 283514893634408919, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 574944430254281681, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 574944430254281681, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2719546098819788554, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3485880011412477427, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 3485880011412477427, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3596398999834455650, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279061619
+      objectReference: {fileID: 0}
+    - target: {fileID: 3596398999834455650, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5121057741566514747, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_Name
+      value: QuestBoard
+      objectReference: {fileID: 0}
+    - target: {fileID: 5121057741566514747, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
+    - target: {fileID: 6143987337568596297, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 6143987337568596297, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6567910941842268611, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279061619
+      objectReference: {fileID: 0}
+    - target: {fileID: 6567910941842268611, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.407733
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.000000058191688
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.249938
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6679240839791972653, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6847948476648374303, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 6847948476648374303, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012103794079073161, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279708485
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012103794079073161, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8528013348664406491, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4289255917
+      objectReference: {fileID: 0}
+    - target: {fileID: 8528013348664406491, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204339357503670562, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279061619
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204339357503670562, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5121057741566514747, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 427655315}
+  m_SourcePrefab: {fileID: 100100000, guid: c9fec19e9085e8b4a921a91b618f9ff3, type: 3}
 --- !u!1001 &1470952633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15792,3 +15964,4 @@ SceneRoots:
   - {fileID: 848261220}
   - {fileID: 1470952633}
   - {fileID: 1825398826}
+  - {fileID: 1469750285}

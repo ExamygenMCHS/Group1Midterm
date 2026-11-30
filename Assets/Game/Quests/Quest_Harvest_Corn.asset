@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8228ff017a4b47249ad534807860464a, type: 3}
+  m_Name: Quest_Harvest_Corn
+  m_EditorClassIdentifier: FarmGame::QuestData
+  title: 
+  type: 0
+  crop: {fileID: 11400000, guid: 74d9f6cf98d7214419114d3e750a5bad, type: 2}
+  amountMin: 3
+  amountMax: 6
+  rewardPerUnit: 12
