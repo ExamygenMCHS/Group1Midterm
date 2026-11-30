@@ -177,6 +177,7 @@ public class StoreControl : MonoBehaviour
             return false;
         int earned = (int)total;
         farmFund.AddFund(earned);
+        QuestBoard.Report(QuestType.Sell, crop, amount);//quest board: crops were sold
         PlaySound(saleSound);
         feedbackMessage.Show("Sold " + amount + " " + crop.NameFor(amount).ToLower() + " for $ " + earned + ".");
         return true;

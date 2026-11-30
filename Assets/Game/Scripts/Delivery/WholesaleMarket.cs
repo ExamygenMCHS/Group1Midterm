@@ -62,6 +62,8 @@ public class WholesaleMarket : MonoBehaviour
         int total = Offer;
         string receipt = Receipt();
         FarmFund.Instance.AddFund(total);
+        foreach (DeliveryCargo.Line line in DeliveryCargo.Lines)
+            if (line.crop != null) QuestBoard.Report(QuestType.Sell, line.crop, line.count);//quest board: crops were sold
         DeliveryCargo.Clear();
         if (saleAudio != null && saleSound != null)
             saleAudio.PlayOneShot(saleSound);
