@@ -1,6 +1,6 @@
 // QuestBoard.cs
 // A sign board with several quest slots. When a quest is completed the reward
-// fires, the slot shows "Completed!" briefly, then rolls a NEW quest from the pool
+// fires, the slot shows "Completed!" briefly, until the player claims it at the board (E), then rolls a NEW quest from the pool
 // (never one already showing on another slot).
 //
 // HOOK IT UP (one line in your own code, where the action happens):
@@ -45,7 +45,7 @@ public class QuestBoard : MonoBehaviour
 
     [Header("Behaviour")]
     public float completedShowSeconds = 2f;
-    public bool saveProgress = true;
+    public bool saveProgress = false;   // nothing else in the game persists between runs, so quests start fresh too
     [Tooltip("Pay quest rewards straight into FarmFund. Untick if you add the money yourself via On Reward Claimed.")]
     public bool payIntoFarmFund = true;
     public string saveKey = "QuestBoard.v1";
@@ -60,6 +60,8 @@ public class QuestBoard : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        if (GetComponent<QuestBoardInteractable>() == null)
+            gameObject.AddComponent<QuestBoardInteractable>();//the "E" prompt for claiming rewards
     }
 
     void Start()
@@ -122,24 +124,35 @@ public class QuestBoard : MonoBehaviour
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+    // Finishing a quest only marks it Completed; the player claims it at the board (Press E).
     void Complete(Slot s)
     {
         s.done = true;
-        s.replacing = true;
         Refresh(s);
-
-        if (onRewardClaimed != null) onRewardClaimed.Invoke(s.Reward);
         if (onQuestCompleted != null) onQuestCompleted.Invoke(Label(s.quest, s.target));
-
-        StartCoroutine(ReplaceAfterDelay(s));
     }
 
-    IEnumerator ReplaceAfterDelay(Slot s)
+    public bool HasClaimable()
     {
-        yield return new WaitForSecondsRealtime(completedShowSeconds);
-        Roll(s);
-        Refresh(s);
-        Save();
+        foreach (var s in slots) if (s.quest != null && s.done) return true;
+        return false;
+    }
+
+    // Pays every completed quest and puts a new quest in its place. Returns the coins paid.
+    public int ClaimAll()
+    {
+        int total = 0;
+        foreach (var s in slots)
+        {
+            if (s.quest == null || !s.done) continue;
+            int reward = s.Reward;
+            total += reward;
+            if (onRewardClaimed != null) onRewardClaimed.Invoke(reward);
+            Roll(s);
+            Refresh(s);
+        }
+        if (total > 0) Save();
+        return total;
     }
 
     void Roll(Slot s)
@@ -274,10 +287,11 @@ public class QuestBoard : MonoBehaviour
         {
             var sv = data.slots[i];
             var q = pool.Find(x => x != null && x.name == sv.quest);
-            if (q == null || sv.done || sv.target <= 0) continue; // Start() will roll a fresh quest
+            if (q == null || sv.target <= 0) continue; // Start() will roll a fresh quest
             slots[i].quest = q;
             slots[i].target = sv.target;
             slots[i].progress = Mathf.Clamp(sv.progress, 0, sv.target);
+            slots[i].done = sv.done;
         }
         return true;
     }

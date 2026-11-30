@@ -1854,7 +1854,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5d62545d0a24bd44493b505fd8cf30b9, type: 2}
   - {fileID: 11400000, guid: be7104f74dcaf494eb6bcb45d63ce856, type: 2}
   completedShowSeconds: 2
-  saveProgress: 1
+  saveProgress: 0
   payIntoFarmFund: 1
   saveKey: QuestBoard.v1
   onRewardClaimed:
