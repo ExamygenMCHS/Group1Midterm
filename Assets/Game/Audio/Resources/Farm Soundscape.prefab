@@ -50,8 +50,8 @@ MonoBehaviour:
   music: {fileID: 5666248170136791145}
   birds: {fileID: 6091861567053917816}
   wind: {fileID: 2861592222460060900}
-  musicVolume: 0.28
-  birdsVolume: 0.22
+  musicVolume: 0.17
+  birdsVolume: 0.10
   windVolume: 0.32
   fadeSeconds: 2
 --- !u!1 &5705293902082641973

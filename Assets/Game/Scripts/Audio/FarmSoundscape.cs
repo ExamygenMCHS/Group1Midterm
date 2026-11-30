@@ -6,8 +6,8 @@ public class FarmSoundscape : MonoBehaviour
     [SerializeField] private AudioSource music;
     [SerializeField] private AudioSource birds;
     [SerializeField] private AudioSource wind;
-    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.28f;
-    [SerializeField, Range(0f, 1f)] private float birdsVolume = 0.22f;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.17f;
+    [SerializeField, Range(0f, 1f)] private float birdsVolume = 0.10f;
     [SerializeField, Range(0f, 1f)] private float windVolume = 0.32f;
     [SerializeField, Min(0.1f)] private float fadeSeconds = 2f;
 
