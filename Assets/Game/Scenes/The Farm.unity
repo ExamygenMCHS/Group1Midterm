@@ -8411,6 +8411,8 @@ MonoBehaviour:
     action: state info
   - keys: Click
     action: cast / hook / reel (fishing rod)
+  - keys: R at stove / G
+    action: switch recipe / eat a packed meal
   - keys: Drag bait onto the rod
     action: load it
   sortingOrder: 100

@@ -200,6 +200,21 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    public bool BuyFieldDeed()
+    {
+        if (farmFund == null)
+            return false;
+        if (!farmFund.TryBuyFieldDeed())
+        {
+            feedbackMessage.ShowRejection(inventory.ownsSouthwestField ? "You already own the southwest field." :
+                "The southwest field costs $ " + FarmFund.FieldDeedPrice + ".");
+            return false;
+        }
+        PlaySound(purchaseSound);
+        feedbackMessage.Show("Southwest field unlocked! Find your 16 new plots southwest of the starting field.");
+        return true;
+    }
+
     public bool BuyBag(int price)
     {
         if (inventory == null)

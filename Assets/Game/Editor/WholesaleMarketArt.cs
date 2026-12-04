@@ -170,6 +170,9 @@ public static class WholesaleMarketArt
         var sell = panel.Find("Sell");
         sell.GetComponent<Image>().color = new Color32(53, 90, 70, 255);
         StyleType(sell.Find("Label"), new Color32(255, 245, 223, 255), 20, true);
+        var deed = panel.Find("Field Deed");
+        deed.GetComponent<Image>().color = new Color32(223, 210, 182, 255);
+        StyleType(deed.Find("Label"), green, 19, true);
         var home = panel.Find("Back to the Farm");
         home.GetComponent<Image>().color = new Color32(223, 210, 182, 255);
         StyleType(home.Find("Label"), new Color32(53, 70, 54, 255), 20, true);
