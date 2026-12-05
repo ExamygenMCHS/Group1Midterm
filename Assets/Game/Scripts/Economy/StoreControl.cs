@@ -230,9 +230,9 @@ public class StoreControl : MonoBehaviour
     {
         if (inventory == null)
             return false;
-        if (inventory.HasTool(tool))
+        if (inventory.OwnsTool(tool))//in the bag or put away in the chest
         {
-            feedbackMessage.ShowRejection(owned);
+            feedbackMessage.ShowRejection(inventory.IsToolInChest(tool) ? owned + " It is in your chest." : owned);
             return false;
         }
         if (!TryPay(price))
@@ -297,6 +297,33 @@ public class StoreControl : MonoBehaviour
             return false;
         }
         if (!inventory.TryRemoveFish(fish, amount))
+            return false;
+        int earned = (int)total;
+        farmFund.AddFund(earned);
+        PlaySound(saleSound);
+        feedbackMessage.Show("Sold " + amount + " " + name + " for $ " + earned + ".");
+        return true;
+    }
+
+    //wood and stone from the bag (never from the chest), 'sellPrice' a piece
+    public bool SellResource(ResourceData resource, int amount)
+    {
+        if (farmFund == null || inventory == null || resource == null || amount <= 0 || resource.sellPrice < 0)
+            return false;
+        int owned = inventory.GetResource(resource);
+        string name = resource.LowerName();
+        if (owned < amount)
+        {
+            feedbackMessage.ShowRejection("You have " + owned + " " + name + ", but tried to sell " + amount + ".");
+            return false;
+        }
+        long total = (long)resource.sellPrice * amount;
+        if (total > int.MaxValue - (long)farmFund.fund)
+        {
+            feedbackMessage.ShowRejection("Sell less " + name + " at a time.");
+            return false;
+        }
+        if (!inventory.TryRemoveResource(resource, amount))
             return false;
         int earned = (int)total;
         farmFund.AddFund(earned);

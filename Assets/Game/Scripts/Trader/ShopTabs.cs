@@ -91,7 +91,8 @@ public class ShopTabs : MonoBehaviour
     {
         switch (kind)
         {
-            case StoreItemRow.RowKind.SellHarvest: return Tab.SellCrops;
+            case StoreItemRow.RowKind.SellHarvest:
+            case StoreItemRow.RowKind.SellResource: return Tab.SellCrops;
             case StoreItemRow.RowKind.BuySpeedBoots:
             case StoreItemRow.RowKind.BuyBag:
             case StoreItemRow.RowKind.BuyFieldDeed:

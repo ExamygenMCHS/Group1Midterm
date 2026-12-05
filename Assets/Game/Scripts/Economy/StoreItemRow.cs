@@ -16,7 +16,8 @@ public class StoreItemRow : MonoBehaviour
         SellFish,//caught fish of one kind, the heaviest first
         BuyFieldDeed,
         BuyPickaxe,//one-time tool, equipped from the hotbar
-        BuyAxe//one-time tool, equipped from the hotbar
+        BuyAxe,//one-time tool, equipped from the hotbar
+        SellResource//wood or stone from the bag (new kinds go at the end: the prefab stores the kind as a number)
     }
     [SerializeField]
     private RowKind kind = RowKind.BuySeeds;
@@ -26,6 +27,8 @@ public class StoreItemRow : MonoBehaviour
     private BaitData bait;//the bait for bait rows
     [SerializeField]
     private FishData fish;//the fish for fish rows
+    [SerializeField]
+    private ResourceData resource;//wood or stone for resource rows
     [SerializeField]
     private int speedBootsPrice = 35;
     [SerializeField]
@@ -82,6 +85,10 @@ public class StoreItemRow : MonoBehaviour
     {
         return fish;
     }
+    public ResourceData GetResource()
+    {
+        return resource;
+    }
     public int GetQuantity()
     {
         return quantity;
@@ -101,6 +108,7 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.SellFish: return fish != null ? fish.pricePerPound : 0;
             case RowKind.BuyPickaxe: return pickaxePrice;
             case RowKind.BuyAxe: return axePrice;
+            case RowKind.SellResource: return resource != null ? resource.sellPrice : 0;
         }
         return 0;
     }
@@ -162,6 +170,9 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyAxe:
                 store.BuyAxe(axePrice);
                 break;
+            case RowKind.SellResource:
+                store.SellResource(resource, quantity);
+                break;
         }
     }
 
@@ -173,6 +184,8 @@ public class StoreItemRow : MonoBehaviour
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetHarvested(crop) : 1);
             case RowKind.SellFish:
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetFishCount(fish) : 1);
+            case RowKind.SellResource:
+                return Mathf.Max(1, Inventory() != null ? Inventory().GetResource(resource) : 1);
             case RowKind.BuySpeedBoots:
             case RowKind.BuyBag:
             case RowKind.BuyFieldDeed:
@@ -186,7 +199,8 @@ public class StoreItemRow : MonoBehaviour
     //called by the store whenever the fund or the inventory changes
     public void Refresh()
     {
-        if (kind == RowKind.SellHarvest || kind == RowKind.SellFish)
+        bool selling = kind == RowKind.SellHarvest || kind == RowKind.SellFish || kind == RowKind.SellResource;
+        if (selling)
             quantity = Mathf.Clamp(quantity, 1, MaxQuantity());
         FarmInventory inventory = Inventory();
         int fund = FarmFund.Instance != null ? FarmFund.Instance.fund : 0;
@@ -198,7 +212,6 @@ public class StoreItemRow : MonoBehaviour
             priceLabel.text = "$ " + GetUnitPrice() + (oneOfAKind ? "" : " each");
         if (quantityLabel != null)
             quantityLabel.text = quantity.ToString();
-        bool selling = kind == RowKind.SellHarvest || kind == RowKind.SellFish;
         if (totalLabel != null)
             totalLabel.text = (selling ? "Earn $ " : "Total $ ") + GetTotalPrice();
 
@@ -239,8 +252,10 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyPickaxe:
             case RowKind.BuyAxe:
                 bool pickaxe = kind == RowKind.BuyPickaxe;
-                bool hasTool = inventory != null && inventory.HasTool(pickaxe ? ToolManager.ToolType.Pickaxe : ToolManager.ToolType.Axe);
-                ownedLabel.text = hasTool ? "Owned: select it in the hotbar" : (pickaxe ? "A sturdy iron pickaxe" : "A sharp woodcutter's axe");
+                ToolManager.ToolType toolType = pickaxe ? ToolManager.ToolType.Pickaxe : ToolManager.ToolType.Axe;
+                bool hasTool = inventory != null && inventory.OwnsTool(toolType);
+                bool inChest = hasTool && inventory.IsToolInChest(toolType);
+                ownedLabel.text = inChest ? "Owned: in your chest" : hasTool ? "Owned: select it in the hotbar" : (pickaxe ? "A sturdy iron pickaxe" : "A sharp woodcutter's axe");
                 if (actionLabel != null)
                     actionLabel.text = hasTool ? "Owned" : "Buy";
                 canDo = !hasTool && fund >= GetUnitPrice();
@@ -257,6 +272,11 @@ public class StoreItemRow : MonoBehaviour
                     inBag += "   best " + FishData.WeightText(inventory.GetBestFish(fish));
                 ownedLabel.text = inBag;
                 canDo = fishCount >= quantity;
+                break;
+            case RowKind.SellResource:
+                int pieces = inventory != null ? inventory.GetResource(resource) : 0;
+                ownedLabel.text = "In bag: " + pieces;
+                canDo = pieces >= quantity;
                 break;
         }
         //the button stays clickable, so a click without enough fund can explain why nothing was bought

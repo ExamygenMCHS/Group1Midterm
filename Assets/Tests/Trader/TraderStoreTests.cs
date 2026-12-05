@@ -42,7 +42,8 @@ public class TraderStoreTests : HW6TestBase
         ButtonNamed("Tab - Sell Crops").onClick.Invoke();
         Assert.AreEqual(ShopTabs.Tab.SellCrops, tabs.Current);
         foreach (StoreItemRow row in Shop().Rows)
-            Assert.AreEqual(row.GetKind() == StoreItemRow.RowKind.SellHarvest, row.gameObject.activeInHierarchy, row.name);
+            Assert.AreEqual(row.GetKind() == StoreItemRow.RowKind.SellHarvest || row.GetKind() == StoreItemRow.RowKind.SellResource,
+                row.gameObject.activeInHierarchy, row.name);//crops, wood and stone
 
         ButtonNamed("Tab - Equipment").onClick.Invoke();
         foreach (StoreItemRow row in Shop().Rows)
