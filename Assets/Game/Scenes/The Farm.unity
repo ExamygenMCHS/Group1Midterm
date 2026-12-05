@@ -4187,6 +4187,8 @@ MonoBehaviour:
   seedBagPrefab: {fileID: 8568125272588236764, guid: 69b93f1a57fe08b46b353c39bef4d951, type: 3}
   sicklePrefab: {fileID: 1691435899131860891, guid: 94a1b475b8bb6a34f9434b278cb0b1dd, type: 3}
   fishingRodPrefab: {fileID: 7052693518303761028, guid: 6e93e554016ea0342b6d831b5e2218d6, type: 3}
+  pickaxePrefab: {fileID: 1142026129813481953, guid: 29cbd24326d4263408b31e48e713eded, type: 3}
+  axePrefab: {fileID: 9014970128499258786, guid: 4e9bf385e44b4b64197c82b59ce5532a, type: 3}
 --- !u!114 &431992759
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4214,6 +4216,10 @@ MonoBehaviour:
   plantingHitAt: 0.5
   harvestingSeconds: 0.62
   harvestingHitAt: 0.5
+  miningSeconds: 0.7
+  miningHitAt: 0.5
+  choppingSeconds: 0.65
+  choppingHitAt: 0.5
 --- !u!114 &431992760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9247,6 +9253,12 @@ MonoBehaviour:
   playerStateControl: {fileID: 431992759}
   hotbar: {fileID: 431992761}
   wateringCanTank: {fileID: 431992760}
+  pickaxeImpactEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  axeImpactEvent:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1134233049
 PrefabInstance:
   m_ObjectHideFlags: 0
