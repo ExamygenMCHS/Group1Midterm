@@ -2,7 +2,7 @@ using UnityEngine;
 
 //Visual only: plays the farmer's animations and never changes gameplay.
 //The poses come from an Animator Controller (Assets/Game/Animation/Farmer.controller) whose state machine has
-//Idle, Walk (a walk / run blend), Interact (a sub-state machine: Till, Water, Plant, Harvest) and Rest.
+//Idle, Walk (a walk / run blend), Interact (a sub-state machine: Till, Water, Plant, Harvest, Swing, Chop) and Rest.
 //This script copies the player's state (PlayerStateControl) into the Animator's "State" parameter and sets the
 //walking and action speeds, so the animation always matches the player's state machine. It also turns the farmer
 //toward the walking direction (leaning into turns), lays the farmer on the bed while resting, and plays the particles
@@ -23,7 +23,7 @@ public class FarmerAnimator : MonoBehaviour
     [SerializeField]
     private ParticleSystem dirtBurst;//clods thrown up where the hoe bites
     [SerializeField]
-    private ParticleSystem harvestBurst;//leaves and petals where the sickle cuts
+    private ParticleSystem harvestBurst;//leaves and petals where the sickle cuts (and wood chips where the axe bites)
     [SerializeField]
     private ParticleSystem dust;//little puffs kicked up while running
 
@@ -216,6 +216,14 @@ public class FarmerAnimator : MonoBehaviour
             case PlayerStateControl.PlayerState.Harvesting:
                 if (reachedHit && !hitPlayed && harvestBurst != null)
                     harvestBurst.Emit(18);
+                break;
+            case PlayerStateControl.PlayerState.Mining://dust and stone chips where the pickaxe strikes
+                if (reachedHit && !hitPlayed && dirtBurst != null)
+                    dirtBurst.Emit(10);
+                break;
+            case PlayerStateControl.PlayerState.Chopping://chips where the axe bites
+                if (reachedHit && !hitPlayed && harvestBurst != null)
+                    harvestBurst.Emit(8);
                 break;
         }
         if (reachedHit)

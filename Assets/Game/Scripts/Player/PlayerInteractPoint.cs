@@ -26,6 +26,11 @@ public class PlayerInteractPoint:MonoBehaviour
     [SerializeField]
     private WateringCanTank wateringCanTank;
 
+    //Space with the pickaxe or the axe swings it once, with or without anything in front (no energy, no tile change).
+    //These fire at the moment the blade strikes; rock breaking and tree chopping will listen to them later
+    public UnityEvent pickaxeImpactEvent = new UnityEvent();
+    public UnityEvent axeImpactEvent = new UnityEvent();
+
     private void Start()
     {
         interactAction = InputSystem.actions.FindAction("Jump");
@@ -48,7 +53,8 @@ public class PlayerInteractPoint:MonoBehaviour
         //Hotbar.Update runs first, so selecting a slot and pressing Space together uses the new tool.
         //WasPressedThisFrame reacts once per press, not every frame while Space is held.
         if (interactAction.WasPressedThisFrame())
-            InteractWithCurTile();
+            if (!SwingHeldTool())
+                InteractWithCurTile();
 
         if (playerMove == null)
             return;
@@ -92,6 +98,29 @@ public class PlayerInteractPoint:MonoBehaviour
             ? PlayerStateControl.PlayerState.Tilling
             : PlayerStateControl.PlayerState.Watering;
         playerStateControl.StartAction(action, hit);
+        return true;
+    }
+
+    //the pickaxe swings (Mining) and the axe chops (Chopping) even with no tile under the player.
+    //Returns true when one of them is in the hand, so Space does nothing else then
+    public bool SwingHeldTool()
+    {
+        PlayerStateControl.PlayerState action;
+        UnityEvent impact;
+        if (hotbar != null && hotbar.IsHolding(ToolManager.ToolType.Pickaxe))
+        {
+            action = PlayerStateControl.PlayerState.Mining;
+            impact = pickaxeImpactEvent;
+        }
+        else if (hotbar != null && hotbar.IsHolding(ToolManager.ToolType.Axe))
+        {
+            action = PlayerStateControl.PlayerState.Chopping;
+            impact = axeImpactEvent;
+        }
+        else
+            return false;
+        if (!IsActionLocked())
+            playerStateControl.StartAction(action, impact.Invoke);
         return true;
     }
 
