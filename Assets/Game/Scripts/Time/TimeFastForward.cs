@@ -11,7 +11,7 @@ public class TimeFastForward : MonoBehaviour
     [SerializeField]
     private Key fastForwardKey = Key.F;
     [SerializeField]
-    private float fastForwardSpeed = 12f;
+    private float fastForwardSpeed = 24f;
 
     private bool fastForwarding = false;
 
