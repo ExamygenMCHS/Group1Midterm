@@ -3814,7 +3814,6 @@ MonoBehaviour:
   doorSpeed: 300
   cabinAudio: {fileID: 8459817975802085711}
   doorOpenSound: {fileID: 8300000, guid: 8bac4b0f88104d88b2fa412ab6f53b28, type: 3}
-  doorCloseSound: {fileID: 8300000, guid: 7df1817972c24006bddc16f0f9e6f405, type: 3}
 --- !u!1 &1309431008595153460
 GameObject:
   m_ObjectHideFlags: 0

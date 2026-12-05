@@ -27,6 +27,8 @@ These sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 
 | Inventory Click | [Menu Selection Click by NenadSimic](https://freesound.org/people/NenadSimic/sounds/171697/) |
 | Grass footsteps | [Impact Sounds by Kenney](https://kenney.nl/assets/impact-sounds), grass steps 000, 002, and 004 |
 | Snow and ice footsteps | [Quick steps on wood floor 1](https://freesound.org/people/FOSSarts/sounds/740295/) and [Male footsteps on wood floor 3](https://freesound.org/people/FOSSarts/sounds/740291/) by FOSSarts, layered with [knocking-boxes.wav by sadlyshoe](https://freesound.org/people/sadlyshoe/sounds/544266/) |
+| Cabin door opening | [door creak 1.wav by soundofsong](https://freesound.org/people/soundofsong/sounds/647646/), trimmed to one soft hinge movement |
+| Indoor floorboard footsteps | [Footsteps on a wooden floor.wav by doctorphil](https://freesound.org/people/doctorphil/sounds/536770/), four individual shoe steps from the solid-wood floor section |
 | Engine Idle | [Motor Loop 2.wav by soundjoao](https://freesound.org/people/soundjoao/sounds/325810/) |
 | Engine Load | [Truck Revving Idling Engine Sound by wesleywestmusic](https://freesound.org/people/wesleywestmusic/sounds/680686/) |
 | Brake Friction and Brake Skid | [VW Golf GTI Emergency Stop by EverydaySounds](https://freesound.org/people/EverydaySounds/sounds/268624/) |
@@ -35,4 +37,4 @@ These sounds use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 
 | Collision Scrape | [sliding metal by Planish](https://freesound.org/people/Planish/sounds/729589/) |
 | Delivery Complete | [GASP_Chimes_Success_2.wav by Rob_Marion](https://freesound.org/people/Rob_Marion/sounds/541981/) |
 
-The seed packets and harvest handling sounds mix short edits of Plant Seed and Harvest Crop with grain taps, husk rustles and knocks. The hoe uses a short edit of Till Soil. Quick Water Slosh combines Water Soil and Refill Can. The catch uses two strokes of Quick Water Slosh, and the fish and worm handling sounds use Water Soil. The cabin floorboards layer Farm Step with wooden impacts. The remaining inventory, cabin door, chest, reel and droplet effects use original synthesized sounds. The cabin stove uses an original bubbling sound followed by a metal lid tap.
+The seed packets and harvest handling sounds mix short edits of Plant Seed and Harvest Crop with grain taps, husk rustles and knocks. The hoe uses a short edit of Till Soil. Quick Water Slosh combines Water Soil and Refill Can. The catch uses two strokes of Quick Water Slosh, and the fish and worm handling sounds use Water Soil. The remaining inventory, chest, reel and droplet effects use original synthesized sounds. The cabin stove uses an original bubbling sound followed by a metal lid tap.

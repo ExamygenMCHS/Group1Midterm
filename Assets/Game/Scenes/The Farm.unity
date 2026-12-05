@@ -15643,6 +15643,8 @@ MonoBehaviour:
   woodSteps:
   - {fileID: 8300000, guid: 0fa44fb494f94474b0752d2a876d9193, type: 3}
   - {fileID: 8300000, guid: c1e9d809587e4e94babddd69a3d9ca19, type: 3}
+  - {fileID: 8300000, guid: f3badb60749e450cb724ae149979422a, type: 3}
+  - {fileID: 8300000, guid: ea2b9008e9464bfb8042c6e90a34746f, type: 3}
   bedIn: {fileID: 8300000, guid: 3c1108a6b5784f3591fb3e78c61bb4df, type: 3}
   bedOut: {fileID: 8300000, guid: bd633ceeadb244cb9c20ab6fd1fcfeb6, type: 3}
   bagOpen: {fileID: 8300000, guid: b399809e5b5f4df2bb20cef9de546434, type: 3}

@@ -307,7 +307,6 @@ public static class FarmCabinBuilder
         so.FindProperty("doorHinge").objectReferenceValue = front.Find("Door/Door Hinge");
         so.FindProperty("cabinAudio").objectReferenceValue = root.GetComponentInChildren<StorageChest>().GetComponent<AudioSource>();
         so.FindProperty("doorOpenSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Open.wav");
-        so.FindProperty("doorCloseSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Close.wav");
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

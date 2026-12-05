@@ -63,7 +63,7 @@ public class FarmFund : MonoBehaviour
         }
     }
 
-    public const int FieldDeedPrice = 250;
+    public const int FieldDeedPrice = 350;
 
     public bool TryBuyFieldDeed()
     {
