@@ -55,6 +55,8 @@ public class FarmInventory : MonoBehaviour
         public int caught;//how many were caught in all
     }
     public bool fishingRod = false;
+    public bool pickaxe = false;//bought at the trader, swings at nothing yet
+    public bool axe = false;//bought at the trader, chops at nothing yet
     public List<BaitStock> baits = new List<BaitStock>();//in the bag
     public BaitData loadedBait;//in the rod (null: the rod is empty)
     public int loadedAmount;//worms in the rod; 1 for a lure
@@ -219,6 +221,8 @@ public class FarmInventory : MonoBehaviour
             case ToolManager.ToolType.WateringCan: return wateringCan;
             case ToolManager.ToolType.Sickle: return sickle;
             case ToolManager.ToolType.FishingRod: return fishingRod;
+            case ToolManager.ToolType.Pickaxe: return pickaxe;
+            case ToolManager.ToolType.Axe: return axe;
         }
         return false;//seeds are counted per crop, empty hands are not an item
     }
@@ -231,6 +235,8 @@ public class FarmInventory : MonoBehaviour
             case ToolManager.ToolType.WateringCan: wateringCan = true; break;
             case ToolManager.ToolType.Sickle: sickle = true; break;
             case ToolManager.ToolType.FishingRod: fishingRod = true; break;
+            case ToolManager.ToolType.Pickaxe: pickaxe = true; break;
+            case ToolManager.ToolType.Axe: axe = true; break;
             default: return;
         }
         inventoryChangedEvent.Invoke();

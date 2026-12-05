@@ -39,6 +39,10 @@ public class FarmBag : MonoBehaviour
     private InventoryItemData sickleItem;
     [SerializeField]
     private InventoryItemData fishingRodItem;
+    [SerializeField]
+    private InventoryItemData pickaxeItem;
+    [SerializeField]
+    private InventoryItemData axeItem;
     [Tooltip("The coins of the Farm Fund (stackable, Max Stack 1000)")]
     [SerializeField]
     private InventoryItemData coinItem;
@@ -187,6 +191,8 @@ public class FarmBag : MonoBehaviour
                 SyncItem(crop.seedItem, inventory.GetSeeds(crop));
             SyncItem(sickleItem, inventory.sickle ? 1 : 0);
             SyncItem(fishingRodItem, inventory.fishingRod ? 1 : 0);
+            SyncItem(pickaxeItem, inventory.pickaxe ? 1 : 0);
+            SyncItem(axeItem, inventory.axe ? 1 : 0);
             //the bait in the bag (the bait loaded into the rod is not a bag item): worms as one stack, every lure an item
             //of its own. A lure only leaves the bag through TryLoadBait, which removes that very item first, so the
             //lures keep the order of the inventory's list of durabilities
@@ -274,6 +280,10 @@ public class FarmBag : MonoBehaviour
             slot.tool = ToolManager.ToolType.Sickle;
         else if (data == fishingRodItem)
             slot.tool = ToolManager.ToolType.FishingRod;
+        else if (data == pickaxeItem)
+            slot.tool = ToolManager.ToolType.Pickaxe;
+        else if (data == axeItem)
+            slot.tool = ToolManager.ToolType.Axe;
         else
             foreach (PlantData crop in AllCrops())
                 if (crop.seedItem == data)
@@ -503,6 +513,8 @@ public class FarmBag : MonoBehaviour
             case ToolManager.ToolType.WateringCan: return wateringCanItem;
             case ToolManager.ToolType.Sickle: return sickleItem;
             case ToolManager.ToolType.FishingRod: return fishingRodItem;
+            case ToolManager.ToolType.Pickaxe: return pickaxeItem;
+            case ToolManager.ToolType.Axe: return axeItem;
         }
         return null;
     }
