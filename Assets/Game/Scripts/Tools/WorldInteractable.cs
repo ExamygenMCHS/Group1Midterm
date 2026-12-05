@@ -40,6 +40,9 @@ public abstract class WorldInteractable : MonoBehaviour
 
     public abstract void Interact(WorldInteractor player);
 
+    //true: holding E uses it again and again (a tree is chopped swing after swing) as long as it stays in reach
+    public virtual bool RepeatsWhileHeld => false;
+
     //the player came into reach of this object, or left it (for a highlight)
     public virtual void SetTargeted(bool targeted)
     {
