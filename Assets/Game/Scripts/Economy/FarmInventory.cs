@@ -19,7 +19,18 @@ public class FarmInventory : MonoBehaviour
     public bool speedBoots = false;//upgrade from the second store visit: the player walks faster
     public bool bag = false;//bought in the third store visit: from then on the inventory bag shows everything the player owns
 
-    //the tools the player picked up from the ground. They stay with the player from level to level.
+    public bool ownsSouthwestField;
+
+    public enum Meal { PotatoChowder, TomatoSkillet }
+    [SerializeField] private List<Meal> lunchbox = new List<Meal>();
+    public int PackedMeals => lunchbox.Count;
+
+    public static string MealName(Meal meal)
+    {
+        return meal == Meal.PotatoChowder ? "Potato fish chowder" : "Tomato fish skillet";
+    }
+
+    // The tools picked up on the farm travel with the player.
     public bool hoe = false;
     public bool wateringCan = false;
     public bool sickle = false;
@@ -492,6 +503,49 @@ public class FarmInventory : MonoBehaviour
         weights.RemoveRange(0, amount);
         inventoryChangedEvent.Invoke();
         return true;
+    }
+
+    // Cooking uses the smallest fish in the bag. Species records and chest supplies are kept.
+    public FishStock SmallestCookingFish()
+    {
+        FishStock smallest = null;
+        float weight = float.PositiveInfinity;
+        foreach (FishStock stock in fish)
+        {
+            if (stock.fish == null || stock.weights.Count == 0)
+                continue;
+            float candidate = stock.weights[stock.weights.Count - 1];
+            if (candidate < weight)
+            {
+                smallest = stock;
+                weight = candidate;
+            }
+        }
+        return smallest;
+    }
+
+    public bool TryPackFishMeal(Meal meal, PlantData vegetable)
+    {
+        if (vegetable == null || GetHarvested(vegetable) < 1)
+            return false;
+        FishStock ingredient = SmallestCookingFish();
+        if (ingredient == null)
+            return false;
+
+        ingredient.weights.RemoveAt(ingredient.weights.Count - 1);
+        StockOf(vegetable).harvested--;
+        lunchbox.Add(meal);
+        inventoryChangedEvent.Invoke();
+        return true;
+    }
+
+    internal Meal TakePackedMeal()
+    {
+        // Eat the oldest serving first. The caller checks the count before consuming one.
+        Meal meal = lunchbox[0];
+        lunchbox.RemoveAt(0);
+        inventoryChangedEvent.Invoke();
+        return meal;
     }
 
     public void SetCanWater(int water)

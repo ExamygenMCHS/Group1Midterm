@@ -14,6 +14,7 @@ public class StoreItemRow : MonoBehaviour
         BuyBag,//one-time item: the inventory bag that shows the seeds, harvest and tools
         BuyBait,//worms or lures, any number
         SellFish,//caught fish of one kind, the heaviest first
+        BuyFieldDeed,
         BuyPickaxe,//one-time tool, equipped from the hotbar
         BuyAxe//one-time tool, equipped from the hotbar
     }
@@ -95,6 +96,7 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.SellHarvest: return crop.sellPrice;
             case RowKind.BuySpeedBoots: return speedBootsPrice;
             case RowKind.BuyBag: return bagPrice;
+            case RowKind.BuyFieldDeed: return FarmFund.FieldDeedPrice;
             case RowKind.BuyBait: return bait != null ? bait.price : 0;
             case RowKind.SellFish: return fish != null ? fish.pricePerPound : 0;
             case RowKind.BuyPickaxe: return pickaxePrice;
@@ -145,6 +147,9 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyBag:
                 store.BuyBag(bagPrice);
                 break;
+            case RowKind.BuyFieldDeed:
+                store.BuyFieldDeed();
+                break;
             case RowKind.BuyBait:
                 store.BuyBait(bait, quantity);
                 break;
@@ -170,6 +175,7 @@ public class StoreItemRow : MonoBehaviour
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetFishCount(fish) : 1);
             case RowKind.BuySpeedBoots:
             case RowKind.BuyBag:
+            case RowKind.BuyFieldDeed:
             case RowKind.BuyPickaxe:
             case RowKind.BuyAxe:
                 return 1;
@@ -185,7 +191,7 @@ public class StoreItemRow : MonoBehaviour
         FarmInventory inventory = Inventory();
         int fund = FarmFund.Instance != null ? FarmFund.Instance.fund : 0;
 
-        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyPickaxe || kind == RowKind.BuyAxe;
+        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyPickaxe || kind == RowKind.BuyAxe || kind == RowKind.BuyFieldDeed;
         if (kind == RowKind.SellFish)
             priceLabel.text = "$ " + GetUnitPrice() + " / lb";
         else
@@ -215,6 +221,13 @@ public class StoreItemRow : MonoBehaviour
                 if (actionLabel != null)
                     actionLabel.text = hasBoots ? "Owned" : "Buy";
                 canDo = !hasBoots && fund >= speedBootsPrice;
+                break;
+            case RowKind.BuyFieldDeed:
+                bool ownedField = inventory != null && inventory.ownsSouthwestField;
+                ownedLabel.text = ownedField ? "Owned" : "16 new planting tiles";
+                if (actionLabel != null)
+                    actionLabel.text = ownedField ? "Owned" : "Buy";
+                canDo = !ownedField && fund >= FarmFund.FieldDeedPrice;
                 break;
             case RowKind.BuyBag:
                 bool hasBag = inventory != null && inventory.bag;

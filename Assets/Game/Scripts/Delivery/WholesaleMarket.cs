@@ -18,8 +18,10 @@ public class WholesaleMarket : MonoBehaviour
     [SerializeField] private TMP_Text fundLabel;
     [SerializeField] private Button sellButton;
     [SerializeField] private Button homeButton;
+    [SerializeField] private Button deedButton;
     [SerializeField] private AudioSource saleAudio;
     [SerializeField] private AudioClip saleSound;
+    [SerializeField] private AudioClip purchaseSound;
     [SerializeField] private UnityEvent onSold = new UnityEvent();
 
     public MarketState State { get; private set; } = MarketState.Offer;
@@ -36,6 +38,7 @@ public class WholesaleMarket : MonoBehaviour
         Time.timeScale = 1f;
         if (sellButton != null) sellButton.onClick.AddListener(Sell);
         if (homeButton != null) homeButton.onClick.AddListener(GoHome);
+        if (deedButton != null) deedButton.onClick.AddListener(BuyFieldDeed);
         State = DeliveryCargo.HasCargo ? MarketState.Offer : MarketState.Empty;
         Refresh();
     }
@@ -44,6 +47,7 @@ public class WholesaleMarket : MonoBehaviour
     {
         if (sellButton != null) sellButton.onClick.RemoveListener(Sell);
         if (homeButton != null) homeButton.onClick.RemoveListener(GoHome);
+        if (deedButton != null) deedButton.onClick.RemoveListener(BuyFieldDeed);
     }
 
     // The only place the market state changes.
@@ -72,6 +76,29 @@ public class WholesaleMarket : MonoBehaviour
         if (receiptLabel != null) receiptLabel.text = receipt;
         if (totalLabel != null) totalLabel.text = "Sold for $ " + total;
         onSold.Invoke();
+    }
+
+    public void BuyFieldDeed()
+    {
+        FarmFund fund = FarmFund.Instance;
+        if (fund == null || !fund.TryBuyFieldDeed())
+            return;
+        if (saleAudio != null && purchaseSound != null)
+            saleAudio.PlayOneShot(purchaseSound);
+        RefreshWallet();
+    }
+
+    private void RefreshWallet()
+    {
+        FarmFund fund = FarmFund.Instance;
+        if (fundLabel != null)
+            fundLabel.text = "Coins: " + (fund != null ? fund.fund : 0);
+        if (deedButton == null)
+            return;
+        bool owned = fund != null && fund.Inventory.ownsSouthwestField;
+        deedButton.interactable = !owned && fund != null && fund.fund >= FarmFund.FieldDeedPrice;
+        deedButton.GetComponentInChildren<TMP_Text>().text = owned ? "Southwest field owned" :
+            "Buy southwest 4×4 field   $ " + FarmFund.FieldDeedPrice;
     }
 
     public void GoHome()
@@ -103,8 +130,7 @@ public class WholesaleMarket : MonoBehaviour
             receiptLabel.text = State == MarketState.Empty ? "The truck is empty. Bring a harvest next time." : Receipt();
         if (totalLabel != null)
             totalLabel.text = State == MarketState.Offer ? "The market offers $ " + Offer : "";
-        if (fundLabel != null)
-            fundLabel.text = "Coins: " + (FarmFund.Instance != null ? FarmFund.Instance.fund : 0);
+        RefreshWallet();
         if (sellButton != null)
             sellButton.gameObject.SetActive(State == MarketState.Offer);
         if (homeButton != null)

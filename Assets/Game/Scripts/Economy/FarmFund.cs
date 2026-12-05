@@ -63,6 +63,19 @@ public class FarmFund : MonoBehaviour
         }
     }
 
+    public const int FieldDeedPrice = 350;
+
+    public bool TryBuyFieldDeed()
+    {
+        if (Inventory.ownsSouthwestField || fund < FieldDeedPrice)
+            return false;
+        fund -= FieldDeedPrice;
+        Inventory.ownsSouthwestField = true;
+        fundChangedEvent.Invoke();
+        Inventory.inventoryChangedEvent.Invoke();
+        return true;
+    }
+
     public void AddFund(int amount)
     {
         if (amount < 0 || (long)fund + amount > int.MaxValue)

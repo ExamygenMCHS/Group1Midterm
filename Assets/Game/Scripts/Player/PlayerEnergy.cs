@@ -19,6 +19,11 @@ public class PlayerEnergy : MonoBehaviour
     //this event gets fired when the player gets into bed or out of it (the player state machine listens to it)
     public UnityEvent restingChangedEvent = new UnityEvent();
 
+    private double fedUntil;
+    public const float MealDurationSeconds = 60f;
+    public FarmInventory.Meal LastMeal { get; private set; }
+    public float WellFedSeconds => Mathf.Max(0f, (float)(fedUntil - Time.timeAsDouble));
+
     private float curEnergy;
     private bool isResting = false;//true while the player is inside the sleep area
     private Vector3 lastPosition;
@@ -64,6 +69,8 @@ public class PlayerEnergy : MonoBehaviour
     //Returns false and uses no energy when the player does not have enough, the caller must then cancel the action.
     public bool TrySpendEnergy(float cost)
     {
+        if (WellFedSeconds > 0f)
+            return true;
         if (curEnergy < cost)
         {
             notEnoughEnergyEvent.Invoke();
@@ -71,6 +78,19 @@ public class PlayerEnergy : MonoBehaviour
         }
         curEnergy -= cost;
         secondsStandingStill = 0f;//working is not resting
+        energyChangedEvent.Invoke();
+        return true;
+    }
+
+    public bool TryEatMeal()
+    {
+        FarmFund fund = FarmFund.Instance;
+        if (WellFedSeconds > 0f || fund == null || fund.Inventory.PackedMeals == 0)
+            return false;
+
+        fedUntil = Time.timeAsDouble + MealDurationSeconds;
+        curEnergy = settings.maxEnergy;
+        LastMeal = fund.Inventory.TakePackedMeal();
         energyChangedEvent.Invoke();
         return true;
     }

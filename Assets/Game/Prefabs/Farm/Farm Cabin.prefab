@@ -3814,7 +3814,6 @@ MonoBehaviour:
   doorSpeed: 300
   cabinAudio: {fileID: 8459817975802085711}
   doorOpenSound: {fileID: 8300000, guid: 8bac4b0f88104d88b2fa412ab6f53b28, type: 3}
-  doorCloseSound: {fileID: 8300000, guid: 7df1817972c24006bddc16f0f9e6f405, type: 3}
 --- !u!1 &1309431008595153460
 GameObject:
   m_ObjectHideFlags: 0
@@ -22431,6 +22430,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 67114813128696343}
+  - {fileID: 258796161349526988}
   m_Father: {fileID: 5312443752932651903}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8321677259983199237
@@ -24780,3 +24780,65 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &936241429865072055
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2185933361285700051}
+    m_Modifications:
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5826911462778256342, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+      propertyPath: m_Name
+      value: Cabin Stove
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+--- !u!4 &258796161349526988 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1110523384525332603, guid: 77ef1f6f07c944eee9a43b1a8814a0ed, type: 3}
+  m_PrefabInstance: {fileID: 936241429865072055}
+  m_PrefabAsset: {fileID: 0}

@@ -20,7 +20,7 @@ public class TraderStoreTests : HW6TestBase
         {
             (ShopTabs.Tab.BuySeeds, new[] { "Row - Sunflower Seeds", "Row - Pumpkin Seeds" }),
             (ShopTabs.Tab.SellCrops, new[] { "Row - Sell Sunflowers", "Row - Sell Pumpkins" }),
-            (ShopTabs.Tab.Equipment, new[] { "Row - Speed Boots", "Row - Bag", "Row - Pickaxe", "Row - Axe" }),
+            (ShopTabs.Tab.Equipment, new[] { "Row - Speed Boots", "Row - Bag", "Row - Field Deed", "Row - Pickaxe", "Row - Axe" }),
         };
         foreach (var (tab, names) in catalog)
         {
@@ -48,7 +48,8 @@ public class TraderStoreTests : HW6TestBase
         foreach (StoreItemRow row in Shop().Rows)
         {
             bool equipment = row.GetKind() == StoreItemRow.RowKind.BuyBag || row.GetKind() == StoreItemRow.RowKind.BuySpeedBoots
-                || row.GetKind() == StoreItemRow.RowKind.BuyPickaxe || row.GetKind() == StoreItemRow.RowKind.BuyAxe;
+                || row.GetKind() == StoreItemRow.RowKind.BuyPickaxe || row.GetKind() == StoreItemRow.RowKind.BuyAxe
+                || row.GetKind() == StoreItemRow.RowKind.BuyFieldDeed;
             Assert.AreEqual(equipment, row.gameObject.activeInHierarchy, row.name);
         }
 

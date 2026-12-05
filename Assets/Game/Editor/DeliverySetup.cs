@@ -398,13 +398,14 @@ public static class DeliverySetup
         events.AddComponent<UnityEngine.EventSystems.EventSystem>(); events.AddComponent<InputSystemUIInputModule>();
 
         var canvas = MakeCanvas(new GameObject("Market Canvas"), true);
-        var panel = Box(canvas.transform, "Panel", Shade, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(440, 520));
+        var panel = Box(canvas.transform, "Panel", Shade, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(440, 572));
         Text(panel, "Title", "Wholesale Market", 34, Gold, TextAlignmentOptions.Left, new Vector2(24, -20), new Vector2(392, 44));
         var receipt = Text(panel, "Receipt", "", 22, Cream, TextAlignmentOptions.TopLeft, new Vector2(24, -80), new Vector2(392, 210));
         var total = Text(panel, "Total", "", 28, Gold, TextAlignmentOptions.Left, new Vector2(24, -300), new Vector2(392, 36));
         var fund = Text(panel, "FundAmount", "Fund: $ 0", 24, Cream, TextAlignmentOptions.Left, new Vector2(24, -342), new Vector2(392, 32));
         var sell = MakeButton(panel, "Sell", "Sell", Gold, new Vector2(24, -392), new Vector2(392, 48));
-        var home = MakeButton(panel, "Back to the Farm", "Back to the Farm", Cream, new Vector2(24, -452), new Vector2(392, 44));
+        var home = MakeButton(panel, "Back to the Farm", "Back to the Farm", Cream, new Vector2(24, -508), new Vector2(392, 44));
+        var deed = MakeButton(panel, "Field Deed", "Buy southwest 4×4 field", Cream, new Vector2(24, -452), new Vector2(392, 44));
 
         var market = canvas.gameObject.AddComponent<WholesaleMarket>();
         var audio = canvas.gameObject.AddComponent<AudioSource>(); audio.playOnAwake = false;
@@ -414,8 +415,10 @@ public static class DeliverySetup
         so.FindProperty("fundLabel").objectReferenceValue = fund;
         so.FindProperty("sellButton").objectReferenceValue = sell;
         so.FindProperty("homeButton").objectReferenceValue = home;
+        so.FindProperty("deedButton").objectReferenceValue = deed;
         so.FindProperty("saleAudio").objectReferenceValue = audio;
         so.FindProperty("saleSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(SaleSoundGuid));
+        so.FindProperty("purchaseSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Purchase.wav");
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, MarketScenePath);

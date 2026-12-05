@@ -104,6 +104,8 @@ public class PlayerMove : MonoBehaviour
             }
         }
         wasResting = resting;
+        if (!resting && !IsBusy() && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
+            playerEnergy?.TryEatMeal();
 
         //the player faces the way they last walked; the tile they work on is in front of them
         //not while an action plays, the player keeps facing the tile they work on

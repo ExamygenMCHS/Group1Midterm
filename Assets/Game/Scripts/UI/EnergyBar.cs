@@ -28,6 +28,8 @@ public class EnergyBar : MonoBehaviour
     private float flashSecondsLeft = 0f;
     private int shownEnergy = -1;
     private bool shownResting = false;
+    private int shownFedSeconds = -1;
+    private int shownMeals = -1;
 
     private void OnEnable()
     {
@@ -65,12 +67,23 @@ public class EnergyBar : MonoBehaviour
         //only rebuild the text when the number on screen changes
         int energy = Mathf.FloorToInt(playerEnergy.GetCurEnergy());
         bool resting = playerEnergy.IsResting();
-        if (energy != shownEnergy || resting != shownResting)
+        int fedSeconds = Mathf.CeilToInt(playerEnergy.WellFedSeconds);
+        int meals = FarmFund.Instance != null ? FarmFund.Instance.Inventory.PackedMeals : 0;
+        if (energy != shownEnergy || resting != shownResting || fedSeconds != shownFedSeconds || meals != shownMeals)
         {
             shownEnergy = energy;
             shownResting = resting;
-            energyLabel.text = "Energy  " + energy.ToString() + " / " + Mathf.FloorToInt(playerEnergy.GetMaxEnergy()).ToString()
-                + (resting ? "   Zzz..." : "");
+            if (fedSeconds > 0 && shownFedSeconds <= 0 && hudMessage != null)
+                hudMessage.Show(FarmInventory.MealName(playerEnergy.LastMeal) + " eaten. Full energy for 60 seconds.");
+            shownFedSeconds = fedSeconds;
+            shownMeals = meals;
+            if (fedSeconds > 0)
+                energyLabel.text = "Full energy   " + fedSeconds + "s";
+            else if (meals > 0)
+                energyLabel.text = "Energy " + energy + "   [G] Meal ×" + meals;
+            else
+                energyLabel.text = "Energy  " + energy.ToString() + " / " + Mathf.FloorToInt(playerEnergy.GetMaxEnergy()).ToString()
+                    + (resting ? "   Zzz..." : "");
         }
     }
 }

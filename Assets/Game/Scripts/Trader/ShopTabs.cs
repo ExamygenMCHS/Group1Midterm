@@ -94,6 +94,7 @@ public class ShopTabs : MonoBehaviour
             case StoreItemRow.RowKind.SellHarvest: return Tab.SellCrops;
             case StoreItemRow.RowKind.BuySpeedBoots:
             case StoreItemRow.RowKind.BuyBag:
+            case StoreItemRow.RowKind.BuyFieldDeed:
             case StoreItemRow.RowKind.BuyPickaxe:
             case StoreItemRow.RowKind.BuyAxe: return Tab.Equipment;
             case StoreItemRow.RowKind.BuyBait:

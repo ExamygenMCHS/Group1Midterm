@@ -278,6 +278,7 @@ public static class FarmCabinBuilder
         // ---- furniture: a table with a lantern under the back window, and the storage chest
         Table(furniture, new Vector3(0.15f, 0f, 2.1f), colliders);
         Chest(root, new Vector3(-3.0f, 0.025f, 2.12f));
+        PlaceStove(furniture);
 
         // ---- colliders: solid walls, an open doorway
         float t = LogR * 2f + 0.04f, h = Plate;
@@ -306,7 +307,6 @@ public static class FarmCabinBuilder
         so.FindProperty("doorHinge").objectReferenceValue = front.Find("Door/Door Hinge");
         so.FindProperty("cabinAudio").objectReferenceValue = root.GetComponentInChildren<StorageChest>().GetComponent<AudioSource>();
         so.FindProperty("doorOpenSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Open.wav");
-        so.FindProperty("doorCloseSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Cabin Door Close.wav");
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -392,6 +392,13 @@ public static class FarmCabinBuilder
             Box(hinge, "Door Batten", new Vector3(leafW / 2f, y, 0.06f), new Vector3(leafW - 0.06f, 0.14f, 0.05f), M("RoofTrim", "#6A4630"));
         Box(hinge, "Door Knob", new Vector3(leafW - 0.14f, 1.0f, -0.07f), new Vector3(0.07f, 0.07f, 0.07f), M("Iron", "#3A3A3C", 0.5f));
         Box(hinge, "Door Knob", new Vector3(leafW - 0.14f, 1.0f, 0.1f), new Vector3(0.07f, 0.07f, 0.07f), M("Iron", "#3A3A3C", 0.5f));
+    }
+
+    internal static void PlaceStove(Transform furniture)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Farm/Cabin Stove.prefab");
+        var stove = (GameObject)PrefabUtility.InstantiatePrefab(prefab, furniture);
+        stove.transform.localPosition = new Vector3(-3.2f, 0.03f, -0.65f);
     }
 
     static void Table(Transform parent, Vector3 at, Transform colliders)
