@@ -13,7 +13,9 @@ public class StoreItemRow : MonoBehaviour
         BuySpeedBoots,//one-time upgrade: the player walks faster
         BuyBag,//one-time item: the inventory bag that shows the seeds, harvest and tools
         BuyBait,//worms or lures, any number
-        SellFish//caught fish of one kind, the heaviest first
+        SellFish,//caught fish of one kind, the heaviest first
+        BuyPickaxe,//one-time tool, equipped from the hotbar
+        BuyAxe//one-time tool, equipped from the hotbar
     }
     [SerializeField]
     private RowKind kind = RowKind.BuySeeds;
@@ -27,6 +29,10 @@ public class StoreItemRow : MonoBehaviour
     private int speedBootsPrice = 35;
     [SerializeField]
     private int bagPrice = 40;
+    [SerializeField]
+    private int pickaxePrice = 50;
+    [SerializeField]
+    private int axePrice = 50;
     [SerializeField]
     private EnergySettings settings;//for the speed boots' speed bonus shown in the row
     [SerializeField]
@@ -91,6 +97,8 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyBag: return bagPrice;
             case RowKind.BuyBait: return bait != null ? bait.price : 0;
             case RowKind.SellFish: return fish != null ? fish.pricePerPound : 0;
+            case RowKind.BuyPickaxe: return pickaxePrice;
+            case RowKind.BuyAxe: return axePrice;
         }
         return 0;
     }
@@ -143,6 +151,12 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.SellFish:
                 store.SellFish(fish, quantity);
                 break;
+            case RowKind.BuyPickaxe:
+                store.BuyPickaxe(pickaxePrice);
+                break;
+            case RowKind.BuyAxe:
+                store.BuyAxe(axePrice);
+                break;
         }
     }
 
@@ -156,6 +170,8 @@ public class StoreItemRow : MonoBehaviour
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetFishCount(fish) : 1);
             case RowKind.BuySpeedBoots:
             case RowKind.BuyBag:
+            case RowKind.BuyPickaxe:
+            case RowKind.BuyAxe:
                 return 1;
         }
         return 99;
@@ -169,7 +185,7 @@ public class StoreItemRow : MonoBehaviour
         FarmInventory inventory = Inventory();
         int fund = FarmFund.Instance != null ? FarmFund.Instance.fund : 0;
 
-        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag;
+        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyPickaxe || kind == RowKind.BuyAxe;
         if (kind == RowKind.SellFish)
             priceLabel.text = "$ " + GetUnitPrice() + " / lb";
         else
@@ -206,6 +222,15 @@ public class StoreItemRow : MonoBehaviour
                 if (actionLabel != null)
                     actionLabel.text = hasBag ? "Owned" : "Buy";
                 canDo = !hasBag && fund >= bagPrice;
+                break;
+            case RowKind.BuyPickaxe:
+            case RowKind.BuyAxe:
+                bool pickaxe = kind == RowKind.BuyPickaxe;
+                bool hasTool = inventory != null && inventory.HasTool(pickaxe ? ToolManager.ToolType.Pickaxe : ToolManager.ToolType.Axe);
+                ownedLabel.text = hasTool ? "Owned: select it in the hotbar" : (pickaxe ? "A sturdy iron pickaxe" : "A sharp woodcutter's axe");
+                if (actionLabel != null)
+                    actionLabel.text = hasTool ? "Owned" : "Buy";
+                canDo = !hasTool && fund >= GetUnitPrice();
                 break;
             case RowKind.BuyBait:
                 //the bag and the rod together

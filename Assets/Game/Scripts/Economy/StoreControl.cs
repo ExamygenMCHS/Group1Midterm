@@ -200,6 +200,34 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    //one-time tools: the pickaxe and the axe go into the hotbar and the bag; they have no work to do yet
+    public bool BuyPickaxe(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Pickaxe, price, "You already own the pickaxe.", "Pickaxe bought! Select it in the hotbar to equip it.");
+    }
+
+    public bool BuyAxe(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Axe, price, "You already own the axe.", "Axe bought! Select it in the hotbar to equip it.");
+    }
+
+    private bool BuyTool(ToolManager.ToolType tool, int price, string owned, string bought)
+    {
+        if (inventory == null)
+            return false;
+        if (inventory.HasTool(tool))
+        {
+            feedbackMessage.ShowRejection(owned);
+            return false;
+        }
+        if (!TryPay(price))
+            return false;
+        inventory.AddTool(tool);
+        PlaySound(purchaseSound);
+        feedbackMessage.Show(bought);
+        return true;
+    }
+
     public bool BuyBag(int price)
     {
         if (inventory == null)
