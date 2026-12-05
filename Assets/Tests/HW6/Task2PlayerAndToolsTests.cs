@@ -87,7 +87,7 @@ public class Task2PlayerAndToolsTests : HW6TestBase
         Assert.IsNotNull(interact, "the interaction animations are grouped in an Interact state machine");
         var actions = new System.Collections.Generic.List<string>();
         foreach (var s in interact.states) actions.Add(s.state.name);
-        CollectionAssert.AreEquivalent(new[] { "Till", "Water", "Plant", "Harvest" }, actions);
+        CollectionAssert.AreEquivalent(new[] { "Till", "Water", "Plant", "Harvest", "Swing", "Chop" }, actions);
         Assert.IsTrue(System.Array.Exists(controller.parameters, p => p.name == "State" && p.type == AnimatorControllerParameterType.Int));
     }
 #endif
