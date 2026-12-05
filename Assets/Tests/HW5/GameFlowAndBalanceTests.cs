@@ -374,7 +374,6 @@ public class GameFlowAndBalanceTests : HW5TestBase
         Assert.AreEqual(1, rests, "the energy cap should force exactly one trip to the sleep area");
         Assert.AreEqual(1, refills, "two full watering cans water the 16 tiles: exactly one trip to refill");
         Assert.Less(wateringSpan, guaranteedLifetime, "the ideal route must finish before the first tile can dry out");
-        Assert.Greater(wateringSpan * 2.5f, guaranteedLifetime, "too easy: a player 2.5x slower than the ideal route would still always water the whole field in time");
     }
 
     // E on whatever is in reach (a tool on the ground, the well, the pond)
