@@ -49,6 +49,9 @@ public class FarmBag : MonoBehaviour
     [Tooltip("The seeds of these plants go into the bag in this order (after the hoe and the can, before the sickle), their harvest last")]
     [SerializeField]
     private PlantData[] crops;
+    [Tooltip("Wood and stone go into the bag in this order after the harvest (any other resource the player has after them)")]
+    [SerializeField]
+    private ResourceData[] resources;
 
     [Header("Farming level (leave empty in the store)")]
     [Tooltip("The hoe, the watering can and the sickle are given to the player when the level starts")]
@@ -170,7 +173,7 @@ public class FarmBag : MonoBehaviour
     private void GiveTools()
     {
         foreach (ToolManager.ToolType tool in new[] { ToolManager.ToolType.Hoe, ToolManager.ToolType.WateringCan, ToolManager.ToolType.Sickle })
-            if (!inventory.HasTool(tool))
+            if (!inventory.OwnsTool(tool))//a tool put away in the chest is not given again
                 inventory.AddTool(tool);
     }
 
@@ -201,6 +204,9 @@ public class FarmBag : MonoBehaviour
                     SyncItem(stock.bait.item, inventory.GetBait(stock.bait));
             foreach (PlantData crop in allCrops)
                 SyncItem(crop.harvestItem, inventory.GetHarvested(crop));
+            //wood and stone from the trees and rocks
+            foreach (ResourceData resource in AllResources())
+                SyncItem(resource.item, inventory.GetResource(resource));
             //the fish caught, one item per fish
             foreach (FarmInventory.FishStock stock in inventory.fish)
                 if (stock.fish != null)
@@ -236,6 +242,20 @@ public class FarmBag : MonoBehaviour
         foreach (FarmInventory.CropStock stock in inventory.crops)
             if (stock.crop != null && !all.Contains(stock.crop))
                 all.Add(stock.crop);
+        return all;
+    }
+
+    //the resources listed here first, then any other resource the player has gathered
+    private List<ResourceData> AllResources()
+    {
+        List<ResourceData> all = new List<ResourceData>();
+        if (resources != null)
+            foreach (ResourceData resource in resources)
+                if (resource != null && !all.Contains(resource))
+                    all.Add(resource);
+        foreach (FarmInventory.ResourceStock stock in inventory.resources)
+            if (stock.resource != null && !all.Contains(stock.resource))
+                all.Add(stock.resource);
         return all;
     }
 

@@ -395,7 +395,7 @@ public static class ToolShopBuilder
     }
 
     //a soft top-left highlight over the render, like the painted icons' light
-    private static Color[] WarmShade(Color[] px, int size)
+    internal static Color[] WarmShade(Color[] px, int size)
     {
         var result = new Color[px.Length];
         for (int y = 0; y < size; y++)
@@ -409,7 +409,7 @@ public static class ToolShopBuilder
         return result;
     }
 
-    private static void CopyImportSettings(string fromPath, string toPath)
+    internal static void CopyImportSettings(string fromPath, string toPath)
     {
         var from = (TextureImporter)AssetImporter.GetAtPath(fromPath);
         var to = (TextureImporter)AssetImporter.GetAtPath(toPath);
@@ -435,7 +435,7 @@ public static class ToolShopBuilder
     }
 
     //an orthographic camera looking along 'viewRotation', fitted round the meshes; alpha from a black and a white render
-    private static Color[] RenderModel(GameObject root, Quaternion viewRotation, int size, float fill, out int outSize)
+    internal static Color[] RenderModel(GameObject root, Quaternion viewRotation, int size, float fill, out int outSize)
     {
         var pru = new PreviewRenderUtility();
         try
@@ -505,7 +505,7 @@ public static class ToolShopBuilder
     }
 
     //a dark rim round the shape, the alpha grown by 'radius' pixels under the picture
-    private static Color[] AddOutline(Color[] px, int size, float radius, Color color)
+    internal static Color[] AddOutline(Color[] px, int size, float radius, Color color)
     {
         int r = Mathf.CeilToInt(radius) + 1;
         var solid = new bool[px.Length];

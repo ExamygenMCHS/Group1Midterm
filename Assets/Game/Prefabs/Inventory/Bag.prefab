@@ -5579,6 +5579,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 76551f56200668f4080d736c60c9cc25, type: 2}
   - {fileID: 11400000, guid: e9e85ea6c164d4a34bc9b7a944fa6722, type: 2}
   - {fileID: 11400000, guid: e76188adc5be341f2a9981f5d037e728, type: 2}
+  resources:
+  - {fileID: 11400000, guid: dda90ad26fcb6174084e5f0a6e937ce0, type: 2}
+  - {fileID: 11400000, guid: ebc60de3a2bb4c64f93fe047f72ac18c, type: 2}
   giveToolsAtStart: 0
   hotbar: {fileID: 0}
   holdingUI: {fileID: 1349186290681444889}
