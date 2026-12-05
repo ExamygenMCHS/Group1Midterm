@@ -569,7 +569,7 @@ public static class ToolShopBuilder
         item.interactionType = InteractionType.usetool;
         item.stackable = false;
         item.itemSprite = icon;
-        item.handlingSound = Load<InventoryItemData>(HoeItemPath).handlingSound;//the same handling sound as the hoe
+        item.handlingSound = Load<AudioClip>("Assets/Game/Audio/Inventory/" + tool.name + ".wav");
         EditorUtility.SetDirty(item);
         return item;
     }

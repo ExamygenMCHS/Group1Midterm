@@ -17,7 +17,7 @@ MonoBehaviour:
   sellPrice: 0
   itemType: 0
   interactionType: 0
-  handlingSound: {fileID: 8300000, guid: 6f849631cd1b4c43b006e17a9af5608b, type: 3}
+  handlingSound: {fileID: 8300000, guid: be00ef921a085954fa87d10030ac683c, type: 3}
   itemSprite: {fileID: 21300000, guid: cf2d3fff2912f4541ac3ad8e69e5aecb, type: 3}
   stackable: 0
   maxStack: 0
