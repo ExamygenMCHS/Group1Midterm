@@ -40,6 +40,34 @@ public class FarmInventory : MonoBehaviour
     //trader's store and the wholesale truck (which only read 'crops') never see or sell them.
     public List<CropStock> chest = new List<CropStock>();
 
+    //wood and stone gathered from the trees and rocks (in the bag)
+    [Serializable]
+    public class ResourceStock
+    {
+        public ResourceData resource;
+        public int count;
+    }
+    public List<ResourceStock> resources = new List<ResourceStock>();
+
+    //trees, rocks and bushes the farmer has cleared: they stay gone across scene loads until they regrow
+    [Serializable]
+    public class ClearedHarvestable
+    {
+        public string id;
+        public int clearedDay;
+    }
+    public List<ClearedHarvestable> clearedHarvestables = new List<ClearedHarvestable>();
+    //in-game days passed since the game began; unlike the scene's day count it does not restart when The Farm loads,
+    //so the regrow days of cleared objects are counted right across trips to other scenes
+    public int farmDaysPassed = 0;
+
+    //the rest of what lies in the chest besides seeds and crops: everything the bag can hold except the coins.
+    //Fish keep their weights (the species records 'best' and 'caught' stay with the bag's stock), lures their durabilities.
+    public List<ResourceStock> chestResources = new List<ResourceStock>();
+    public List<FishStock> chestFish = new List<FishStock>();
+    public List<BaitStock> chestBaits = new List<BaitStock>();
+    public List<ToolManager.ToolType> chestTools = new List<ToolManager.ToolType>();
+
     //fishing: the rod and an old lure are picked up by the pond, bait is bought from the trader. A bait is loaded into
     //the rod (dragged onto it in the bag): it leaves the bag and stays in the rod until another bait takes its place.
     [Serializable]
@@ -169,6 +197,13 @@ public class FarmInventory : MonoBehaviour
         int total = 0;
         foreach (CropStock stock in chest)
             total += stock.seeds + stock.harvested;
+        foreach (ResourceStock stock in chestResources)
+            total += stock.count;
+        foreach (FishStock stock in chestFish)
+            total += stock.weights.Count;
+        foreach (BaitStock stock in chestBaits)
+            total += stock.count;
+        total += chestTools.Count;
         return total;
     }
 
@@ -205,9 +240,271 @@ public class FarmInventory : MonoBehaviour
             source.seeds -= amount;
             target.seeds += amount;
         }
+        ChestMoved();
+        return true;
+    }
+
+    //every move between the bag and the chest tells both the bag and the chest window
+    private void ChestMoved()
+    {
         inventoryChangedEvent.Invoke();
         chestChangedEvent.Invoke();
+    }
+
+    // ---- Chest: wood and stone
+
+    public int GetChestResource(ResourceData resource)
+    {
+        return resource == null ? 0 : ResourceIn(chestResources, resource).count;
+    }
+
+    //moves wood or stone from the bag into the chest; false (and no change) when the bag holds fewer than 'amount'
+    public bool StoreResourceInChest(ResourceData resource, int amount)
+    {
+        return MoveResource(resources, chestResources, resource, amount);
+    }
+
+    public bool TakeResourceFromChest(ResourceData resource, int amount)
+    {
+        return MoveResource(chestResources, resources, resource, amount);
+    }
+
+    private bool MoveResource(List<ResourceStock> from, List<ResourceStock> to, ResourceData resource, int amount)
+    {
+        if (resource == null || amount <= 0)
+            return false;
+        ResourceStock source = ResourceIn(from, resource);
+        ResourceStock target = ResourceIn(to, resource);
+        if (source.count < amount || amount > int.MaxValue - target.count)
+            return false;
+        source.count -= amount;
+        target.count += amount;
+        ChestMoved();
         return true;
+    }
+
+    // ---- Chest: fish, each with its weight (the heaviest move first)
+
+    public int GetChestFishCount(FishData kind)
+    {
+        return kind == null ? 0 : FishIn(chestFish, kind).weights.Count;
+    }
+
+    //pounds of every fish of this kind in the chest, heaviest first
+    public IReadOnlyList<float> GetChestFishWeights(FishData kind)
+    {
+        return kind == null ? new List<float>() : FishIn(chestFish, kind).weights;
+    }
+
+    //moves the 'amount' heaviest fish of this kind from the bag into the chest
+    public bool StoreFishInChest(FishData kind, int amount)
+    {
+        return MoveFish(fish, chestFish, kind, amount);
+    }
+
+    //moves the 'amount' heaviest fish of this kind from the chest back into the bag
+    public bool TakeFishFromChest(FishData kind, int amount)
+    {
+        return MoveFish(chestFish, fish, kind, amount);
+    }
+
+    private bool MoveFish(List<FishStock> from, List<FishStock> to, FishData kind, int amount)
+    {
+        if (kind == null || amount <= 0)
+            return false;
+        List<float> source = FishIn(from, kind).weights;
+        if (source.Count < amount)
+            return false;
+        List<float> target = FishIn(to, kind).weights;
+        target.AddRange(source.GetRange(0, amount));
+        source.RemoveRange(0, amount);
+        target.Sort((a, b) => b.CompareTo(a));//heaviest first on both sides
+        ChestMoved();
+        return true;
+    }
+
+    private static FishStock FishIn(List<FishStock> list, FishData kind)
+    {
+        foreach (FishStock stock in list)
+            if (stock.fish == kind)
+                return stock;
+        FishStock added = new FishStock { fish = kind };
+        list.Add(added);
+        return added;
+    }
+
+    // ---- Chest: bait (worms counted, every lure with the casts it has left)
+
+    public int GetChestBait(BaitData bait)
+    {
+        return bait == null ? 0 : BaitIn(chestBaits, bait).count;
+    }
+
+    //casts left on each lure of this kind in the chest (empty for worms)
+    public IReadOnlyList<int> GetChestBaitDurabilities(BaitData bait)
+    {
+        return bait == null ? new List<int>() : BaitIn(chestBaits, bait).durabilities;
+    }
+
+    //moves bait from the bag into the chest (the bait loaded in the rod stays in the rod).
+    //Lures leave from the end of the bag's list, the newest bag items, so the bag's lures keep their order.
+    public bool StoreBaitInChest(BaitData bait, int amount)
+    {
+        return MoveBait(baits, chestBaits, bait, amount);
+    }
+
+    public bool TakeBaitFromChest(BaitData bait, int amount)
+    {
+        return MoveBait(chestBaits, baits, bait, amount);
+    }
+
+    private bool MoveBait(List<BaitStock> from, List<BaitStock> to, BaitData bait, int amount)
+    {
+        if (bait == null || amount <= 0)
+            return false;
+        BaitStock source = BaitIn(from, bait);
+        BaitStock target = BaitIn(to, bait);
+        if (source.count < amount || amount > int.MaxValue - target.count)
+            return false;
+        if (bait.Wears())
+        {
+            int start = source.durabilities.Count - amount;
+            if (start < 0)
+                return false;
+            target.durabilities.AddRange(source.durabilities.GetRange(start, amount));
+            source.durabilities.RemoveRange(start, amount);
+            source.count = source.durabilities.Count;
+            target.count = target.durabilities.Count;
+        }
+        else
+        {
+            source.count -= amount;
+            target.count += amount;
+        }
+        ChestMoved();
+        return true;
+    }
+
+    private static BaitStock BaitIn(List<BaitStock> list, BaitData bait)
+    {
+        foreach (BaitStock stock in list)
+            if (stock.bait == bait)
+                return stock;
+        BaitStock added = new BaitStock { bait = bait };
+        list.Add(added);
+        return added;
+    }
+
+    // ---- Chest: tools. A tool in the chest is not in the bag (HasTool is false) but still owned (OwnsTool).
+    //The watering can keeps its water ('canWater') and the rod its loaded bait while they lie in the chest.
+
+    public bool IsToolInChest(ToolManager.ToolType tool)
+    {
+        return chestTools.Contains(tool);
+    }
+
+    //the player has the tool, in the bag or in the chest (the trader does not sell it again, its pickup stays away)
+    public bool OwnsTool(ToolManager.ToolType tool)
+    {
+        return HasTool(tool) || IsToolInChest(tool);
+    }
+
+    public bool StoreToolInChest(ToolManager.ToolType tool)
+    {
+        if (!HasTool(tool) || IsToolInChest(tool))
+            return false;
+        SetToolFlag(tool, false);
+        chestTools.Add(tool);
+        ChestMoved();
+        return true;
+    }
+
+    public bool TakeToolFromChest(ToolManager.ToolType tool)
+    {
+        if (!chestTools.Remove(tool))
+            return false;
+        SetToolFlag(tool, true);
+        ChestMoved();
+        return true;
+    }
+
+    // ---- Wood and stone in the bag
+
+    private static ResourceStock ResourceIn(List<ResourceStock> list, ResourceData resource)
+    {
+        foreach (ResourceStock stock in list)
+            if (stock.resource == resource)
+                return stock;
+        ResourceStock added = new ResourceStock { resource = resource };
+        list.Add(added);
+        return added;
+    }
+
+    public int GetResource(ResourceData resource)
+    {
+        return resource == null ? 0 : ResourceIn(resources, resource).count;
+    }
+
+    public void AddResource(ResourceData resource, int amount)
+    {
+        if (resource == null || amount <= 0 || amount > int.MaxValue - GetResource(resource))
+            return;
+        ResourceIn(resources, resource).count += amount;
+        inventoryChangedEvent.Invoke();
+    }
+
+    //returns false (and changes nothing) when the bag holds fewer than 'amount'
+    public bool TryRemoveResource(ResourceData resource, int amount)
+    {
+        if (resource == null || amount <= 0)
+            return false;
+        ResourceStock stock = ResourceIn(resources, resource);
+        if (stock.count < amount)
+            return false;
+        stock.count -= amount;
+        inventoryChangedEvent.Invoke();
+        return true;
+    }
+
+    // ---- Cleared trees, rocks and bushes (they regrow after some days)
+
+    public void MarkHarvestableCleared(string id, int day)
+    {
+        if (string.IsNullOrEmpty(id))
+            return;
+        foreach (ClearedHarvestable cleared in clearedHarvestables)
+            if (cleared.id == id)
+            {
+                cleared.clearedDay = day;
+                return;
+            }
+        clearedHarvestables.Add(new ClearedHarvestable { id = id, clearedDay = day });
+    }
+
+    public bool IsHarvestableCleared(string id, out int clearedDay)
+    {
+        clearedDay = 0;
+        if (string.IsNullOrEmpty(id))
+            return false;
+        foreach (ClearedHarvestable cleared in clearedHarvestables)
+            if (cleared.id == id)
+            {
+                clearedDay = cleared.clearedDay;
+                return true;
+            }
+        return false;
+    }
+
+    //called once per in-game day by the calendar
+    public void CountFarmDay()
+    {
+        farmDaysPassed++;
+    }
+
+    //it regrew
+    public void ForgetHarvestableCleared(string id)
+    {
+        clearedHarvestables.RemoveAll(cleared => cleared.id == id);
     }
 
     public void SetSpeedBoots(bool owned)
@@ -240,17 +537,25 @@ public class FarmInventory : MonoBehaviour
 
     public void AddTool(ToolManager.ToolType tool)
     {
+        if (IsToolInChest(tool))
+            return;//already owned: it lies in the chest
+        if (SetToolFlag(tool, true))
+            inventoryChangedEvent.Invoke();
+    }
+
+    //false for what is no tool (seeds, empty hands)
+    private bool SetToolFlag(ToolManager.ToolType tool, bool inBag)
+    {
         switch (tool)
         {
-            case ToolManager.ToolType.Hoe: hoe = true; break;
-            case ToolManager.ToolType.WateringCan: wateringCan = true; break;
-            case ToolManager.ToolType.Sickle: sickle = true; break;
-            case ToolManager.ToolType.FishingRod: fishingRod = true; break;
-            case ToolManager.ToolType.Pickaxe: pickaxe = true; break;
-            case ToolManager.ToolType.Axe: axe = true; break;
-            default: return;
+            case ToolManager.ToolType.Hoe: hoe = inBag; return true;
+            case ToolManager.ToolType.WateringCan: wateringCan = inBag; return true;
+            case ToolManager.ToolType.Sickle: sickle = inBag; return true;
+            case ToolManager.ToolType.FishingRod: fishingRod = inBag; return true;
+            case ToolManager.ToolType.Pickaxe: pickaxe = inBag; return true;
+            case ToolManager.ToolType.Axe: axe = inBag; return true;
         }
-        inventoryChangedEvent.Invoke();
+        return false;
     }
 
     // ---- Fishing: bait and the fish in the bag

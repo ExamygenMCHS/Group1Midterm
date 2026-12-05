@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -117,6 +118,83 @@ public class ChestStorageTests : MidtermTestBase
         yield return null;
         Assert.IsFalse(Chest().IsOpen);
         Assert.IsTrue(Object.FindAnyObjectByType<PlayerMove>().enabled, "the farmer can walk again");
+    }
+
+    private static T FishingAsset<T>(string path) where T : ScriptableObject
+    {
+#if UNITY_EDITOR
+        T asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Data/Fishing/" + path + ".asset");
+        Assert.IsNotNull(asset, "missing " + path);
+        return asset;
+#else
+        Assert.Ignore("fishing assets are loaded through the AssetDatabase");
+        return null;
+#endif
+    }
+
+    [UnityTest]
+    public IEnumerator Chest_KeepsWoodFishLuresAndTools_AndTakeEverythingGivesThemBack()
+    {
+        StartBagSession(0);
+        OwnTools();
+        yield return LoadFarm();
+        FarmInventory items = FarmItems();
+        ResourceData wood = ScriptableObject.CreateInstance<ResourceData>();
+        wood.displayName = "Wood";
+        FishData crappie = FishingAsset<FishData>("Fish/Crappie");
+        BaitData lure = FishingAsset<BaitData>("Bait/Lure");
+        items.AddResource(wood, 5);
+        items.AddFish(crappie, 0.5f);
+        items.AddFish(crappie, 1.5f);
+        items.AddFish(crappie, 1.0f);
+        items.AddBait(lure, 2);
+        FarmInventory.BaitStock lures = items.baits.Find(s => s.bait == lure);
+        lures.durabilities[lures.durabilities.Count - 1] = 3;//one worn lure
+        List<int> durabilities = new List<int>(items.GetBaitDurabilities(lure));
+        string hoeItem = Bag().ToolItem(ToolManager.ToolType.Hoe).itemName;
+        int fundBefore = Fund;
+
+        yield return OpenChest();
+        ChestPanel window = Chest().Window;
+
+        Click(window.BagSlots.First(s => s.Resource == wood), PointerEventData.InputButton.Right);
+        Assert.AreEqual(1, items.GetChestResource(wood), "right click moves one piece of wood");
+        Assert.AreEqual(4, items.GetResource(wood));
+
+        Click(window.BagSlots.First(s => s.Fish == crappie), PointerEventData.InputButton.Right);
+        Assert.AreEqual(1, items.GetChestFishCount(crappie));
+        Assert.AreEqual(1.5f, items.GetChestFishWeights(crappie)[0], 0.001f, "the heaviest fish goes in first, with its weight");
+        Assert.AreEqual(2, items.GetFishCount(crappie));
+        Assert.AreEqual(1.5f, items.GetBestFish(crappie), 0.001f, "the species record stays");
+
+        Click(window.BagSlots.First(s => s.Bait == lure), PointerEventData.InputButton.Left);
+        Assert.AreEqual(0, items.GetBait(lure));
+        Assert.AreEqual(durabilities, new List<int>(items.GetChestBaitDurabilities(lure)), "each lure keeps its casts");
+
+        Click(window.BagSlots.First(s => s.StackKind == ChestSlot.Kind.Tool && s.Tool == ToolManager.ToolType.Hoe), PointerEventData.InputButton.Left);
+        yield return null;
+        Assert.IsFalse(items.HasTool(ToolManager.ToolType.Hoe), "the hoe left the bag");
+        Assert.IsTrue(items.IsToolInChest(ToolManager.ToolType.Hoe) && items.OwnsTool(ToolManager.ToolType.Hoe), "it is still owned, in the chest");
+        Assert.AreEqual(0, InBag(hoeItem));
+        Assert.AreNotEqual(hoeItem, InHand(), "the hand slot lets go of the hoe");
+        Assert.IsTrue(window.ChestSlots.Any(s => s.Tool == ToolManager.ToolType.Hoe && s.StackKind == ChestSlot.Kind.Tool), "the chest shows the hoe");
+        Assert.AreEqual(1 + 1 + 2 + 1, items.GetChestTotal(), "the chest counts everything in it");
+
+        window.TakeEverything();
+        yield return null;
+        Assert.AreEqual(0, items.GetChestTotal(), "take everything empties the chest");
+        Assert.AreEqual(5, items.GetResource(wood));
+        Assert.AreEqual(3, items.GetFishCount(crappie));
+        Assert.AreEqual(1.5f, items.fish.Find(s => s.fish == crappie).weights[0], 0.001f, "the heaviest fish is back first in line");
+        Assert.AreEqual(durabilities.Count, items.GetBait(lure));
+        CollectionAssert.AreEquivalent(durabilities, new List<int>(items.GetBaitDurabilities(lure)));
+        Assert.IsTrue(items.HasTool(ToolManager.ToolType.Hoe), "the hoe is back in the bag");
+        Assert.AreEqual(1, InBag(hoeItem));
+        Assert.AreEqual(fundBefore, Fund, "the coins never moved");
+
+        window.Close();
+        yield return null;
+        Object.Destroy(wood);
     }
 
     [UnityTest]

@@ -6,10 +6,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-//the window of the storage chest in the cabin: the chest's stacks on top, the bag's seeds and crops below.
-//Clicking a stack moves it to the other side (right click: just one). Only seeds and harvested crops go in the chest;
-//the tools stay in the bag. What lies in the chest is kept in FarmInventory.chest, apart from the bag, so the trader's
-//store and the wholesale truck never sell it.
+//the window of the storage chest in the cabin: the chest's stacks on top, the bag's below.
+//Clicking a stack moves it to the other side (right click: just one). Everything the bag holds except the coins can go
+//in the chest: seeds, crops, wood and stone, fish (each keeps its weight), bait (each lure keeps its casts) and tools.
+//What lies in the chest is kept in FarmInventory (chest, chestResources, chestFish, chestBaits, chestTools), apart from
+//the bag, so the trader's store and the wholesale truck never sell it.
 //The window is built in code the first time a chest opens, in the colours of the trader's shop. While it is open the
 //farm controls wait, the same way the trader's shop pauses them.
 public class ChestPanel : MonoBehaviour
@@ -26,7 +27,16 @@ public class ChestPanel : MonoBehaviour
     private const int ChestRows = 3;
     private const int BagRows = 2;
     private const float SlotSize = 78f;
+    private const float SmallSlotSize = 60f;//when the two grids together need more rows than fit at full size
+    private const int RowsAtFullSize = 6;
     private const float SlotGap = 8f;
+
+    //the order the tools are listed in, as in the hotbar
+    private static readonly ToolManager.ToolType[] ToolOrder =
+    {
+        ToolManager.ToolType.Hoe, ToolManager.ToolType.WateringCan, ToolManager.ToolType.Sickle,
+        ToolManager.ToolType.FishingRod, ToolManager.ToolType.Pickaxe, ToolManager.ToolType.Axe
+    };
 
     private static readonly Color Wood = new Color(0.34f, 0.25f, 0.13f, 1f);
     private static readonly Color Parchment = new Color(0.95f, 0.88f, 0.71f, 1f);
@@ -53,6 +63,8 @@ public class ChestPanel : MonoBehaviour
 
     private readonly List<Behaviour> suspended = new List<Behaviour>();
     private FarmInventory inventory;
+    private FarmBag bag;//the bag items of the tools (their icons)
+    private FishingControl fishing;//the rod stays out of the chest while its line is out
     private WorldInteractor player;
     private StorageChest owner;
     private int openedFrame = -1;
@@ -85,6 +97,11 @@ public class ChestPanel : MonoBehaviour
         player = shopper;
         owner = chest;
         inventory = FarmFund.Instance.Inventory;
+        Hotbar hotbar = shopper.GetHotbar();
+        bag = hotbar != null ? hotbar.GetBag() : null;
+        if (bag == null)
+            bag = FindAnyObjectByType<FarmBag>();
+        fishing = hotbar != null ? hotbar.GetComponent<FishingControl>() : null;
         inventory.inventoryChangedEvent.AddListener(Refresh);
         activePanel = this;
         IsOpen = true;
@@ -192,23 +209,67 @@ public class ChestPanel : MonoBehaviour
     private void OnSlotClicked(ChestSlot slot, bool wholeStack)
     {
         bool toChest = bagSlots.Contains(slot);
-        Move(slot.Crop, slot.Harvest, toChest, wholeStack ? slot.Amount : 1);
+        MoveStack(slot.Contents, toChest, wholeStack ? slot.Amount : 1);
+    }
+
+    //moves 'amount' of any stack between the bag and the chest (a tool moves alone); false when there are not that many
+    public bool MoveStack(ChestSlot.Stack stack, bool toChest, int amount)
+    {
+        bool moved = Transfer(stack, toChest, amount);
+        if (moved)
+            PlayClick(stack.item);
+        return moved;
     }
 
     //moves 'amount' seeds or crops between the bag and the chest; false when there are not that many
     public bool Move(PlantData crop, bool harvest, bool toChest, int amount)
     {
+        if (crop == null)
+            return false;
+        return MoveStack(new ChestSlot.Stack
+        {
+            kind = harvest ? ChestSlot.Kind.Harvest : ChestSlot.Kind.Seeds,
+            crop = crop,
+            item = harvest ? crop.harvestItem : crop.seedItem,
+            amount = amount
+        }, toChest, amount);
+    }
+
+    //the move itself, without a sound
+    private bool Transfer(ChestSlot.Stack stack, bool toChest, int amount)
+    {
         if (inventory == null && FarmFund.Instance != null)
             inventory = FarmFund.Instance.Inventory;
-        if (inventory == null)
+        if (inventory == null || amount <= 0)
             return false;
-        bool moved = toChest ? inventory.StoreInChest(crop, harvest, amount) : inventory.TakeFromChest(crop, harvest, amount);
-        if (moved)
-            PlayClick(harvest ? crop.harvestItem : crop.seedItem);
+        bool moved = false;
+        switch (stack.kind)
+        {
+            case ChestSlot.Kind.Seeds:
+            case ChestSlot.Kind.Harvest:
+                bool harvest = stack.kind == ChestSlot.Kind.Harvest;
+                moved = toChest ? inventory.StoreInChest(stack.crop, harvest, amount) : inventory.TakeFromChest(stack.crop, harvest, amount);
+                break;
+            case ChestSlot.Kind.Resource:
+                moved = toChest ? inventory.StoreResourceInChest(stack.resource, amount) : inventory.TakeResourceFromChest(stack.resource, amount);
+                break;
+            case ChestSlot.Kind.Fish:
+                moved = toChest ? inventory.StoreFishInChest(stack.fish, amount) : inventory.TakeFishFromChest(stack.fish, amount);
+                break;
+            case ChestSlot.Kind.Bait:
+                moved = toChest ? inventory.StoreBaitInChest(stack.bait, amount) : inventory.TakeBaitFromChest(stack.bait, amount);
+                break;
+            case ChestSlot.Kind.Tool:
+                if (toChest && stack.tool == ToolManager.ToolType.FishingRod && fishing != null && fishing.IsLineOut())
+                    return false;//the line is out: the rod stays in the hand
+                moved = toChest ? inventory.StoreToolInChest(stack.tool) : inventory.TakeToolFromChest(stack.tool);
+                break;
+        }
         return moved;
     }
 
-    //every harvested crop in the bag goes into the chest (the seeds stay in the bag for planting)
+    //every harvested crop, piece of wood and stone and fish in the bag goes into the chest (seeds, bait and tools
+    //stay in the bag for work)
     public void StoreAllCrops()
     {
         if (inventory == null)
@@ -216,6 +277,12 @@ public class ChestPanel : MonoBehaviour
         foreach (FarmInventory.CropStock stock in new List<FarmInventory.CropStock>(inventory.crops))
             if (stock.crop != null && stock.harvested > 0)
                 inventory.StoreInChest(stock.crop, true, stock.harvested);
+        foreach (FarmInventory.ResourceStock stock in new List<FarmInventory.ResourceStock>(inventory.resources))
+            if (stock.resource != null && stock.count > 0)
+                inventory.StoreResourceInChest(stock.resource, stock.count);
+        foreach (FarmInventory.FishStock stock in new List<FarmInventory.FishStock>(inventory.fish))
+            if (stock.fish != null && stock.weights.Count > 0)
+                inventory.StoreFishInChest(stock.fish, stock.weights.Count);
         PlayClick();
     }
 
@@ -224,15 +291,8 @@ public class ChestPanel : MonoBehaviour
     {
         if (inventory == null)
             return;
-        foreach (FarmInventory.CropStock stock in new List<FarmInventory.CropStock>(inventory.chest))
-        {
-            if (stock.crop == null)
-                continue;
-            if (stock.seeds > 0)
-                inventory.TakeFromChest(stock.crop, false, stock.seeds);
-            if (stock.harvested > 0)
-                inventory.TakeFromChest(stock.crop, true, stock.harvested);
-        }
+        foreach (ChestSlot.Stack stack in StacksInChest())
+            Transfer(stack, false, stack.amount);
         PlayClick();
     }
 
@@ -244,51 +304,95 @@ public class ChestPanel : MonoBehaviour
 
     // ---------------------------------------------------------------- showing the stacks
 
-    private struct Stack
+    //the stacks in the bag: tools, then the seeds and harvest of each plant (in the order the plants were first
+    //owned), wood and stone, fish, bait. The coins never go in the chest.
+    private List<ChestSlot.Stack> StacksInBag()
     {
-        public PlantData crop;
-        public bool harvest;
-        public int amount;
+        List<ChestSlot.Stack> stacks = new List<ChestSlot.Stack>();
+        foreach (ToolManager.ToolType tool in ToolOrder)
+            if (inventory.HasTool(tool))
+                AddTool(stacks, tool);
+        AddStacks(stacks, inventory.crops, inventory.resources, inventory.fish, inventory.baits);
+        return stacks;
     }
 
-    //seeds of each plant first, then its harvest, in the order the plants were first owned
-    private static List<Stack> StacksOf(List<FarmInventory.CropStock> list)
+    //the stacks in the chest, in the same order
+    private List<ChestSlot.Stack> StacksInChest()
     {
-        List<Stack> stacks = new List<Stack>();
-        foreach (FarmInventory.CropStock stock in list)
+        List<ChestSlot.Stack> stacks = new List<ChestSlot.Stack>();
+        foreach (ToolManager.ToolType tool in ToolOrder)
+            if (inventory.IsToolInChest(tool))
+                AddTool(stacks, tool);
+        AddStacks(stacks, inventory.chest, inventory.chestResources, inventory.chestFish, inventory.chestBaits);
+        return stacks;
+    }
+
+    private void AddTool(List<ChestSlot.Stack> stacks, ToolManager.ToolType tool)
+    {
+        stacks.Add(new ChestSlot.Stack
+        {
+            kind = ChestSlot.Kind.Tool,
+            tool = tool,
+            item = bag != null ? bag.ToolItem(tool) : null,
+            amount = 1
+        });
+    }
+
+    private static void AddStacks(List<ChestSlot.Stack> stacks, List<FarmInventory.CropStock> crops,
+        List<FarmInventory.ResourceStock> resources, List<FarmInventory.FishStock> fish, List<FarmInventory.BaitStock> baits)
+    {
+        foreach (FarmInventory.CropStock stock in crops)
         {
             if (stock.crop == null)
                 continue;
             if (stock.seeds > 0)
-                stacks.Add(new Stack { crop = stock.crop, harvest = false, amount = stock.seeds });
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Seeds, crop = stock.crop, item = stock.crop.seedItem, amount = stock.seeds });
             if (stock.harvested > 0)
-                stacks.Add(new Stack { crop = stock.crop, harvest = true, amount = stock.harvested });
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Harvest, crop = stock.crop, item = stock.crop.harvestItem, amount = stock.harvested });
         }
-        return stacks;
+        foreach (FarmInventory.ResourceStock stock in resources)
+            if (stock.resource != null && stock.count > 0)
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Resource, resource = stock.resource, item = stock.resource.item, amount = stock.count });
+        foreach (FarmInventory.FishStock stock in fish)
+            if (stock.fish != null && stock.weights.Count > 0)
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Fish, fish = stock.fish, item = stock.fish.item, amount = stock.weights.Count });
+        foreach (FarmInventory.BaitStock stock in baits)
+            if (stock.bait != null && stock.count > 0)
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Bait, bait = stock.bait, item = stock.bait.item, amount = stock.count });
     }
 
     public void Refresh()
     {
         if (inventory == null)
             return;
-        Fill(chestGrid, chestSlots, StacksOf(inventory.chest), ChestRows);
-        Fill(bagGrid, bagSlots, StacksOf(inventory.crops), BagRows);
+        List<ChestSlot.Stack> inChest = StacksInChest();
+        List<ChestSlot.Stack> inBag = StacksInBag();
+        int chestRows = RowsFor(inChest, ChestRows);
+        int bagRows = RowsFor(inBag, BagRows);
+        //a full bag and chest would not fit on the screen at full size: the slots get smaller
+        float size = chestRows + bagRows > RowsAtFullSize ? SmallSlotSize : SlotSize;
+        Fill(chestGrid, chestSlots, inChest, chestRows, size);
+        Fill(bagGrid, bagSlots, inBag, bagRows, size);
         int total = inventory.GetChestTotal();
         chestCountLabel.text = total == 0 ? "empty" : total + (total == 1 ? " item" : " items");
     }
 
-    private void Fill(Transform grid, List<ChestSlot> slots, List<Stack> stacks, int minRows)
+    private static int RowsFor(List<ChestSlot.Stack> stacks, int minRows)
     {
-        int rows = Mathf.Max(minRows, (stacks.Count + Columns - 1) / Columns);
+        return Mathf.Max(minRows, (stacks.Count + Columns - 1) / Columns);
+    }
+
+    private void Fill(Transform grid, List<ChestSlot> slots, List<ChestSlot.Stack> stacks, int rows, float size)
+    {
+        GridLayoutGroup layout = grid.GetComponent<GridLayoutGroup>();
+        if (layout != null)
+            layout.cellSize = new Vector2(size, size);
         while (slots.Count < rows * Columns)
             slots.Add(MakeSlot(grid));
         for (int i = 0; i < slots.Count; i++)
         {
             slots[i].gameObject.SetActive(i < rows * Columns);
-            if (i < stacks.Count)
-                slots[i].Show(stacks[i].crop, stacks[i].harvest, stacks[i].amount);
-            else
-                slots[i].Show(null, false, 0);
+            slots[i].Show(i < stacks.Count ? stacks[i] : new ChestSlot.Stack());
         }
     }
 
@@ -356,12 +460,12 @@ public class ChestPanel : MonoBehaviour
         //buttons between the chest and the bag
         RectTransform buttons = Row("Buttons", inner.transform, 54f);
         buttons.GetComponent<HorizontalLayoutGroup>().spacing = 16f;
-        MakeButton("Store All Crops", buttons, "Store all crops", StoreAllCrops);
+        MakeButton("Store All Crops", buttons, "Store all harvest", StoreAllCrops);
         MakeButton("Take Everything", buttons, "Take everything", TakeEverything);
 
         //the bag
         RectTransform bagRow = Row("Bag Label Row", inner.transform, 34f);
-        Flexible(MakeText("Bag Label", bagRow, "Your bag  (seeds and crops)", 28f, Wood, TextAlignmentOptions.Left, FontStyles.Bold).gameObject, 1f);
+        Flexible(MakeText("Bag Label", bagRow, "Your bag  (everything but coins)", 28f, Wood, TextAlignmentOptions.Left, FontStyles.Bold).gameObject, 1f);
         bagGrid = Grid("Bag Grid", inner.transform);
 
         hoverLabel = MakeText("Hover", inner.transform, "", 26f, Wood, TextAlignmentOptions.Center, FontStyles.Bold);
@@ -370,8 +474,8 @@ public class ChestPanel : MonoBehaviour
             22f, SlotColor, TextAlignmentOptions.Center, FontStyles.Normal);
         Fixed(hint.gameObject, -1f, 28f);
 
-        Fill(chestGrid, chestSlots, new List<Stack>(), ChestRows);
-        Fill(bagGrid, bagSlots, new List<Stack>(), BagRows);
+        Fill(chestGrid, chestSlots, new List<ChestSlot.Stack>(), ChestRows, SlotSize);
+        Fill(bagGrid, bagSlots, new List<ChestSlot.Stack>(), BagRows, SlotSize);
     }
 
     private Transform Grid(string name, Transform parent)

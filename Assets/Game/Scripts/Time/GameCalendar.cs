@@ -51,6 +51,9 @@ public class GameCalendar : MonoBehaviour
     //called by the day night counter when a day just passed
     public void ADayPassed()
     {
+        //the Farm Fund keeps its own day count, which survives scene loads (regrowing trees, rocks and bushes use it)
+        if (FarmFund.Instance != null && FarmFund.Instance.Inventory != null)
+            FarmFund.Instance.Inventory.CountFarmDay();
         UpdateCalendar(true);
     }
 

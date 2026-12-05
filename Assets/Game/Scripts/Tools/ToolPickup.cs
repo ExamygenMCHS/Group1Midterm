@@ -37,7 +37,7 @@ public class ToolPickup : WorldInteractable
     private void Start()
     {
         //the player brought this tool from an earlier level: it is not lying here any more
-        if (FarmFund.Instance != null && FarmFund.Instance.Inventory.HasTool(tool))
+        if (FarmFund.Instance != null && FarmFund.Instance.Inventory.OwnsTool(tool))//in the bag or in the chest
         {
             gameObject.SetActive(false);
             return;
