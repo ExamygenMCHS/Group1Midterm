@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19530a4e05967643a9fcb5469ba4076, type: 3}
+  m_Name: Well
+  m_EditorClassIdentifier: FarmGame::CraftingRecipe
+  displayName: Well
+  description: Fill the watering can at home
+  icon: {fileID: 21300000, guid: b13e31e510cea414ebb74c6eb15d3a63, type: 3}
+  ingredients:
+  - resource: {fileID: 11400000, guid: dda90ad26fcb6174084e5f0a6e937ce0, type: 2}
+    amount: 5
+  - resource: {fileID: 11400000, guid: ebc60de3a2bb4c64f93fe047f72ac18c, type: 2}
+    amount: 10
+  result: 1
+  craftedMessage: Well built! Fill your watering can by the cabin.

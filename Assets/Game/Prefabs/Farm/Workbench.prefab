@@ -1369,6 +1369,7 @@ MonoBehaviour:
   promptText: Use the workbench
   recipes:
   - {fileID: 11400000, guid: ffe2d990bb336e34c8a2aeb00e9ab107, type: 2}
+  - {fileID: 11400000, guid: 2666a4b61cc7b9f4d83174a3beb80702, type: 2}
   benchAudio: {fileID: 3288777974226012305}
   craftSound: {fileID: 8300000, guid: d7d051624ad88d842800b8b2167ee9b8, type: 3}
   windowStyle:
