@@ -50,7 +50,8 @@ public class TraderStoreTests : HW6TestBase
         {
             bool equipment = row.GetKind() == StoreItemRow.RowKind.BuyBag || row.GetKind() == StoreItemRow.RowKind.BuySpeedBoots
                 || row.GetKind() == StoreItemRow.RowKind.BuyPickaxe || row.GetKind() == StoreItemRow.RowKind.BuyAxe
-                || row.GetKind() == StoreItemRow.RowKind.BuyFieldDeed || row.GetKind() == StoreItemRow.RowKind.BuyWell;
+                || row.GetKind() == StoreItemRow.RowKind.BuyFieldDeed || row.GetKind() == StoreItemRow.RowKind.BuyWell
+                || row.GetKind() == StoreItemRow.RowKind.BuySprinkler;
             Assert.AreEqual(equipment, row.gameObject.activeInHierarchy, row.name);
         }
 
