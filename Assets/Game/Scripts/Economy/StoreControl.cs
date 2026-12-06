@@ -295,6 +295,32 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    //sprinklers go into the bag; the trader sells them only once the well stands
+    public bool BuySprinkler(SprinklerData sprinkler, int amount)
+    {
+        if (farmFund == null || inventory == null || sprinkler == null || amount <= 0 || sprinkler.price < 0)
+            return false;
+        if (!inventory.ownsWell)
+        {
+            feedbackMessage.ShowRejection(SprinklerData.WellRequired + ".");
+            return false;
+        }
+        long total = (long)sprinkler.price * amount;
+        if (total > int.MaxValue || amount > int.MaxValue - inventory.GetSprinklers(sprinkler))
+        {
+            feedbackMessage.ShowRejection("Choose a smaller number of sprinklers.");
+            return false;
+        }
+        int price = (int)total;
+        if (!TryPay(price))
+            return false;
+        inventory.AddSprinklers(sprinkler, amount);
+        PlaySound(purchaseSound);
+        feedbackMessage.Show("Bought " + amount + " " + sprinkler.LowerName(amount) + " for $ " + price
+            + ". Hold one and click a corner between the plots.");
+        return true;
+    }
+
     public bool SellFish(FishData fish, int amount)
     {
         if (farmFund == null || inventory == null || fish == null || amount <= 0 || fish.pricePerPound < 0)

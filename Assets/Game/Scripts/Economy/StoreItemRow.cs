@@ -18,7 +18,8 @@ public class StoreItemRow : MonoBehaviour
         BuyPickaxe,//one-time tool, equipped from the hotbar
         BuyAxe,//one-time tool, equipped from the hotbar
         SellResource,//wood or stone from the bag (new kinds go at the end: the prefab stores the kind as a number)
-        BuyWell//one-time upgrade: the well by the cabin
+        BuyWell,//one-time upgrade: the well by the cabin
+        BuySprinkler//sprinklers, any number; locked until the well stands
     }
     [SerializeField]
     private RowKind kind = RowKind.BuySeeds;
@@ -30,6 +31,16 @@ public class StoreItemRow : MonoBehaviour
     private FishData fish;//the fish for fish rows
     [SerializeField]
     private ResourceData resource;//wood or stone for resource rows
+    [SerializeField]
+    private SprinklerData sprinkler;//the sprinkler for sprinkler rows
+    [Tooltip("Sprinkler rows: the lock shown on the icon until the well stands")]
+    [SerializeField]
+    private GameObject lockIcon;
+    [Tooltip("Sprinkler rows: fades the whole row while it is locked")]
+    [SerializeField]
+    private CanvasGroup rowGroup;
+    [SerializeField, Range(0f, 1f)]
+    private float lockedAlpha = 0.5f;
     [SerializeField]
     private int speedBootsPrice = 35;
     [SerializeField]
@@ -90,6 +101,16 @@ public class StoreItemRow : MonoBehaviour
     {
         return resource;
     }
+    public SprinklerData GetSprinkler()
+    {
+        return sprinkler;
+    }
+    //a sprinkler row before the well stands: greyed out, with a lock, and Buy does nothing
+    public bool IsLocked()
+    {
+        FarmInventory inventory = Inventory();
+        return kind == RowKind.BuySprinkler && (inventory == null || !inventory.ownsWell);
+    }
     public int GetQuantity()
     {
         return quantity;
@@ -111,6 +132,7 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyPickaxe: return pickaxePrice;
             case RowKind.BuyAxe: return axePrice;
             case RowKind.SellResource: return resource != null ? resource.sellPrice : 0;
+            case RowKind.BuySprinkler: return sprinkler != null ? sprinkler.price : 0;
         }
         return 0;
     }
@@ -177,6 +199,9 @@ public class StoreItemRow : MonoBehaviour
                 break;
             case RowKind.SellResource:
                 store.SellResource(resource, quantity);
+                break;
+            case RowKind.BuySprinkler:
+                store.BuySprinkler(sprinkler, quantity);
                 break;
         }
     }
@@ -251,7 +276,7 @@ public class StoreItemRow : MonoBehaviour
                 break;
             case RowKind.BuyWell:
                 bool ownedWell = inventory != null && inventory.ownsWell;
-                ownedLabel.text = ownedWell ? "Owned" : "Fill the watering can at home";
+                ownedLabel.text = ownedWell ? "Owned" : "Water at home; unlocks sprinklers";
                 if (actionLabel != null)
                     actionLabel.text = ownedWell ? "Owned" : "Buy";
                 canDo = !ownedWell && fund >= FarmFund.WellPrice;
@@ -292,6 +317,18 @@ public class StoreItemRow : MonoBehaviour
                 ownedLabel.text = "In bag: " + pieces;
                 canDo = pieces >= quantity;
                 break;
+            case RowKind.BuySprinkler:
+                if (IsLocked())
+                {
+                    ownedLabel.text = SprinklerData.WellRequired;
+                    canDo = false;
+                    break;
+                }
+                int sprinklers = inventory != null && sprinkler != null ? inventory.GetSprinklers(sprinkler) : 0;
+                string about = sprinkler != null ? sprinkler.description : "";
+                ownedLabel.text = sprinklers > 0 ? about + "   You have " + sprinklers : about;
+                canDo = fund >= GetTotalPrice();
+                break;
         }
         //the button stays clickable, so a click without enough fund can explain why nothing was bought
         if (actionButton != null)
@@ -304,6 +341,26 @@ public class StoreItemRow : MonoBehaviour
             minusButton.interactable = quantity > 1;
         if (plusButton != null)
             plusButton.interactable = quantity < MaxQuantity();
+        if (kind == RowKind.BuySprinkler)
+            ShowLock(IsLocked());
+    }
+
+    //greys the row out, shows the lock and turns the buttons off (only sprinkler rows lock)
+    private void ShowLock(bool locked)
+    {
+        if (lockIcon != null && lockIcon.activeSelf != locked)
+            lockIcon.SetActive(locked);
+        if (rowGroup != null)
+            rowGroup.alpha = locked ? lockedAlpha : 1f;
+        if (actionButton != null)
+            actionButton.interactable = !locked;
+        if (locked)
+        {
+            if (minusButton != null)
+                minusButton.interactable = false;
+            if (plusButton != null)
+                plusButton.interactable = false;
+        }
     }
 
     private static FarmInventory Inventory()

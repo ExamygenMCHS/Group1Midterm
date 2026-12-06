@@ -125,7 +125,7 @@ public static class WellBuilder
             AssetDatabase.CreateAsset(recipe, RecipePath);
         }
         recipe.displayName = "Well";
-        recipe.description = "Fill the watering can at home";
+        recipe.description = SprinklerBuilder.WellDescription;//the sprinklers need the well
         recipe.icon = icon;
         //wood first, like the field deed, so the cost columns line up in the window
         recipe.ingredients = new List<CraftingRecipe.Ingredient>
