@@ -37,6 +37,7 @@ public class WaterMeter : MonoBehaviour
     private float flashLeft = 0f;
     private Vector2 pushHome;
     private int shownWater = -1;
+    private string shownPlace;
 
     private void Start()
     {
@@ -92,10 +93,12 @@ public class WaterMeter : MonoBehaviour
         int capacity = wateringCanTank.GetCapacity();
         barFill.fillAmount = (float)water / capacity;
         barFill.color = flashLeft > 0f ? flashColor : (water <= capacity / 4 ? lowColor : normalColor);
-        if (water != shownWater)
+        string place = water > 0 ? null : WaterSource.WhereToFill(true);//just the pond until the farm has a well
+        if (water != shownWater || place != shownPlace)
         {
             shownWater = water;
-            label.text = water > 0 ? "Water  " + water + " / " + capacity : "Empty!  Fill it at the well or pond";
+            shownPlace = place;
+            label.text = water > 0 ? "Water  " + water + " / " + capacity : "Empty!  Fill it at " + place;
         }
     }
 }

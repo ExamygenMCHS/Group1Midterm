@@ -18,7 +18,8 @@ public class CraftingRecipe : ScriptableObject
     //what crafting gives (new kinds go at the end: assets store the value as a number)
     public enum Result
     {
-        FieldDeed//the southwest field, the same deed the trader sells
+        FieldDeed,//the southwest field, the same deed the trader sells
+        Well//the well by the cabin, the same one the trader sells
     }
 
     public string displayName;

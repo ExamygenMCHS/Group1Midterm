@@ -215,6 +215,22 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    //the well by the cabin (the workbench can build it instead)
+    public bool BuyWell()
+    {
+        if (farmFund == null || inventory == null)
+            return false;
+        if (!farmFund.TryBuyWell())
+        {
+            feedbackMessage.ShowRejection(inventory.ownsWell ? "You already own the well." :
+                "The well costs $ " + FarmFund.WellPrice + ".");
+            return false;
+        }
+        PlaySound(purchaseSound);
+        feedbackMessage.Show("Well bought! Fill your watering can by the cabin.");
+        return true;
+    }
+
     //one-time tools: the pickaxe and the axe go into the hotbar and the bag; they have no work to do yet
     public bool BuyPickaxe(int price)
     {

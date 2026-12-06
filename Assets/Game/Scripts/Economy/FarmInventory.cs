@@ -20,6 +20,7 @@ public class FarmInventory : MonoBehaviour
     public bool bag = false;//bought in the third store visit: from then on the inventory bag shows everything the player owns
 
     public bool ownsSouthwestField;
+    public bool ownsWell;//bought at the trader or built at the workbench: the well by the cabin stands on the farm (WellUpgrade)
 
     public enum Meal { PotatoChowder, TomatoSkillet }
     [SerializeField] private List<Meal> lunchbox = new List<Meal>();
@@ -481,6 +482,7 @@ public class FarmInventory : MonoBehaviour
         switch (result)
         {
             case CraftingRecipe.Result.FieldDeed: return ownsSouthwestField;
+            case CraftingRecipe.Result.Well: return ownsWell;
         }
         return false;
     }
@@ -528,6 +530,9 @@ public class FarmInventory : MonoBehaviour
         {
             case CraftingRecipe.Result.FieldDeed:
                 ownsSouthwestField = true;//FarmTIleManager hears the event below and lays out the 16 tiles
+                break;
+            case CraftingRecipe.Result.Well:
+                ownsWell = true;//WellUpgrade hears the event below and puts the well up
                 break;
         }
         inventoryChangedEvent.Invoke();
@@ -586,6 +591,12 @@ public class FarmInventory : MonoBehaviour
     public void SetBag(bool owned)
     {
         bag = owned;
+        inventoryChangedEvent.Invoke();
+    }
+
+    public void SetWell(bool owned)
+    {
+        ownsWell = owned;
         inventoryChangedEvent.Invoke();
     }
 
