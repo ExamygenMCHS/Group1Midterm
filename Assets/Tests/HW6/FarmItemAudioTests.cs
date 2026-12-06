@@ -28,6 +28,7 @@ public class FarmItemAudioTests : HW6TestBase
     public IEnumerator CanSelectionAndRefillPlaySeparateSounds()
     {
         yield return Load(Farm);
+        Call(Inventory(), "SetWell", true); // the well is an upgrade: this player owns it
         var hotbar = (global::Hotbar)Hotbar();
         int canSlot = hotbar.SlotOf(ToolManager.ToolType.WateringCan);
         var equip = hotbar.GetSlot(canSlot).item.handlingSound;

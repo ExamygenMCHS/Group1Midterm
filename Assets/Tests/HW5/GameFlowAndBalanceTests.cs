@@ -264,7 +264,8 @@ public class GameFlowAndBalanceTests : HW5TestBase
     }
 
     // A bot walks the shortest sensible route at the real player speed with real energy rules and real day ticks:
-    // (Hotbar) it picks up the hoe at the barrel and the watering can at the well and fills it there, then tills and waters
+    // (Hotbar) it picks up the hoe at the barrel and the watering can in the field's corner nearest the pond and fills it
+    // at the pond (a new farm has no well), then tills and waters
     // tile after tile in a snake pattern, fills the can again at the pond when it runs dry (a full can waters 8 tiles)
     // and goes to the sleep area once when the energy runs out. It is the best case; a human needs roughly 1.4x as long.
     [UnityTest]
@@ -288,23 +289,25 @@ public class GameFlowAndBalanceTests : HW5TestBase
         float dayLength = (float)Get(DayNight(), "cycleLengthInSeconds");
         int daysUntilRevert = DaysUntilRevert();
 
-        // the tools first: the hoe leaning on the barrel, then the can by the well, filled right there
+        // through the gap in the east fence to the pond, where the path meets the water
+        Vector3[] toPond = { new Vector3(4.6f, 0f, 5.0f), new Vector3(6.6f, 0f, 5.65f), new Vector3(7.2f, 0f, 7.0f) };
+
+        // the tools first: the hoe leaning on the barrel, then the can in the field's corner nearest the pond, filled there
         float start = Time.time;
         yield return Walk(rb, PickupOf("Hoe").transform.position + new Vector3(0.5f, 0f, -0.6f), speed);
         yield return UseWhatIsInReach("the hoe");
-        foreach (Vector3 p in new[] { new Vector3(-2.4f, 0f, 6.8f), new Vector3(-5.5f, 0f, 7.4f), new Vector3(-8.7f, 0f, 7.3f) })
-            yield return Walk(rb, p, speed);
+        yield return Walk(rb, PickupOf("WateringCan").transform.position + new Vector3(0.5f, 0f, -0.6f), speed);
         yield return UseWhatIsInReach("the watering can");
-        yield return UseWhatIsInReach("the well");
-        Assert.AreEqual(CanCapacity(), CanWater(), "filled at the well");
-        yield return Walk(rb, new Vector3(-5.5f, 0f, 7.4f), speed);
-        yield return Walk(rb, new Vector3(-2.4f, 0f, 7.0f), speed);
+        foreach (Vector3 p in toPond)
+            yield return Walk(rb, p, speed);
+        yield return UseWhatIsInReach("the pond");
+        Assert.AreEqual(CanCapacity(), CanWater(), "filled at the pond");
+        yield return Walk(rb, toPond[1], speed);
+        yield return Walk(rb, toPond[0], speed);
         float toolsReady = Time.time;
 
         Component[] tiles = Tiles();
         int[] route = { 0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12 }; // snake through the 4 x 4 grid
-        // through the gap in the east fence to the pond, where the path meets the water
-        Vector3[] toPond = { new Vector3(4.6f, 0f, 5.0f), new Vector3(6.6f, 0f, 5.65f), new Vector3(7.2f, 0f, 7.0f) };
         float firstWatered = -1f;
         float restSeconds = 0f;
         int rests = 0, refills = 0;
@@ -376,7 +379,7 @@ public class GameFlowAndBalanceTests : HW5TestBase
         Assert.Less(wateringSpan, guaranteedLifetime, "the ideal route must finish before the first tile can dry out");
     }
 
-    // E on whatever is in reach (a tool on the ground, the well, the pond)
+    // E on whatever is in reach (a tool on the ground, the pond)
     private static IEnumerator UseWhatIsInReach(string what)
     {
         yield return null;
