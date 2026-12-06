@@ -40,7 +40,7 @@ public class StorageChest : WorldInteractable
 
     public override string GetPrompt(WorldInteractor player)
     {
-        return FarmFund.Instance != null && !ChestPanel.IsAnyOpen && !TraderShopPanel.IsAnyOpen ? promptText : null;
+        return FarmFund.Instance != null && !ChestPanel.IsAnyOpen && !TraderShopPanel.IsAnyOpen && !WorkbenchPanel.IsAnyOpen ? promptText : null;
     }
 
     public override void Interact(WorldInteractor player)

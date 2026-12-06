@@ -92,7 +92,7 @@ public class ChestPanel : MonoBehaviour
 
     public bool TryOpen(WorldInteractor shopper, StorageChest chest)
     {
-        if (IsAnyOpen || TraderShopPanel.IsAnyOpen || shopper == null || chest == null || FarmFund.Instance == null)
+        if (IsAnyOpen || TraderShopPanel.IsAnyOpen || WorkbenchPanel.IsAnyOpen || shopper == null || chest == null || FarmFund.Instance == null)
             return false;
         player = shopper;
         owner = chest;

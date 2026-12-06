@@ -466,6 +466,76 @@ public class FarmInventory : MonoBehaviour
         return true;
     }
 
+    // ---- Crafting at the workbench: the ingredients come from the bag first, then from the chest (it stands next
+    // to the bench). Money is never involved.
+
+    //wood or stone the workbench can use: what is in the bag and in the chest
+    public int GetCraftingStock(ResourceData resource)
+    {
+        return GetResource(resource) + GetChestResource(resource);
+    }
+
+    //true when the result is a one-time thing the player already has
+    public bool IsCraftedResultOwned(CraftingRecipe.Result result)
+    {
+        switch (result)
+        {
+            case CraftingRecipe.Result.FieldDeed: return ownsSouthwestField;
+        }
+        return false;
+    }
+
+    //not owned yet, and the bag and chest together hold every ingredient (one listed twice counts twice)
+    public bool CanCraft(CraftingRecipe recipe)
+    {
+        if (recipe == null || IsCraftedResultOwned(recipe.result))
+            return false;
+        var needed = new Dictionary<ResourceData, int>();
+        foreach (CraftingRecipe.Ingredient ingredient in recipe.ingredients)
+            if (ingredient != null && ingredient.resource != null && ingredient.amount > 0)
+            {
+                needed.TryGetValue(ingredient.resource, out int sum);
+                needed[ingredient.resource] = sum + ingredient.amount;
+            }
+        foreach (KeyValuePair<ResourceData, int> need in needed)
+            if (GetCraftingStock(need.Key) < need.Value)
+                return false;
+        return true;
+    }
+
+    //checks everything first, then takes the ingredients (bag first, then chest) and gives the result;
+    //false (and no change) when it cannot be crafted
+    public bool TryCraft(CraftingRecipe recipe)
+    {
+        if (!CanCraft(recipe))
+            return false;
+        bool chestUsed = false;
+        foreach (CraftingRecipe.Ingredient ingredient in recipe.ingredients)
+        {
+            if (ingredient == null || ingredient.resource == null || ingredient.amount <= 0)
+                continue;
+            ResourceStock bagStock = ResourceIn(resources, ingredient.resource);
+            int fromBag = Mathf.Min(bagStock.count, ingredient.amount);
+            bagStock.count -= fromBag;
+            int rest = ingredient.amount - fromBag;
+            if (rest > 0)
+            {
+                ResourceIn(chestResources, ingredient.resource).count -= rest;
+                chestUsed = true;
+            }
+        }
+        switch (recipe.result)
+        {
+            case CraftingRecipe.Result.FieldDeed:
+                ownsSouthwestField = true;//FarmTIleManager hears the event below and lays out the 16 tiles
+                break;
+        }
+        inventoryChangedEvent.Invoke();
+        if (chestUsed)
+            chestChangedEvent.Invoke();
+        return true;
+    }
+
     // ---- Cleared trees, rocks and bushes (they regrow after some days)
 
     public void MarkHarvestableCleared(string id, int day)

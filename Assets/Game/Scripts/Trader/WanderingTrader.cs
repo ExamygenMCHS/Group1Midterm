@@ -24,7 +24,7 @@ public class WanderingTrader : WorldInteractable
 
     public override string GetPrompt(WorldInteractor player)
     {
-        return shopPrefab != null && FarmFund.Instance != null && !TraderShopPanel.IsAnyOpen ? promptText : null;
+        return shopPrefab != null && FarmFund.Instance != null && !TraderShopPanel.IsAnyOpen && !ChestPanel.IsAnyOpen && !WorkbenchPanel.IsAnyOpen ? promptText : null;
     }
 
     public override bool CanInteract(WorldInteractor player)
