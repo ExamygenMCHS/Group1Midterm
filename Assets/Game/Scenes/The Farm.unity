@@ -15435,6 +15435,11 @@ MonoBehaviour:
   clearedEvent:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &1389802014 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3891760142827690694, guid: 297895bb0ddfbf84e85faa6e9ffe3450, type: 3}
+  m_PrefabInstance: {fileID: 1572376379}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1427025296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20374,6 +20379,53 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 681e53177e6ac00efa138b14ef242022, type: 3}
+--- !u!1 &1894760393
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1894760395}
+  - component: {fileID: 1894760394}
+  m_Layer: 0
+  m_Name: Well Upgrade
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1894760394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894760393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eda3c050ff2e2bd4c9f3aa2a5bcd9f1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmGame::WellUpgrade
+  wellParts:
+  - {fileID: 1389802014}
+  - {fileID: 610868183}
+--- !u!4 &1894760395
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894760393}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1900147512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20724,7 +20776,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -9.3
+      value: 4.15
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20732,7 +20784,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.75
+      value: 8.45
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -20761,6 +20813,10 @@ PrefabInstance:
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2143076022031800964, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
+      propertyPath: whereText
+      value: in the corner of the field nearest the pond
       objectReference: {fileID: 0}
     - target: {fileID: 2395324236071981672, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_Name
@@ -24174,3 +24230,4 @@ SceneRoots:
   - {fileID: 1470952633}
   - {fileID: 1825398826}
   - {fileID: 1469750285}
+  - {fileID: 1894760395}
