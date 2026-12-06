@@ -100,14 +100,13 @@ public class HotbarAndPickupTests : HW6TestBase
             if (t.name == "Barrel")
                 barrel = Mathf.Min(barrel, Flat(t.position - hoe.transform.position));
         Assert.Less(barrel, 0.8f, "leaning on the barrel");
-        // the can lies inside the field fence's north-east corner, the corner nearest the pond (the well is an upgrade now)
+        // the can lies on the grass just outside the east fence's end post, beside the path to the pond (the well is an upgrade now)
         Vector3 pond = FindInScene("Pond Water").transform.position;
-        Vector3 corner = new Vector3(4.98f, 0f, 8.9f);
-        Assert.Less(Flat(can.transform.position - corner), 1.5f, "the can lies by the fence corner nearest the pond");
-        Assert.Less(can.transform.position.x, corner.x, "inside the east fence");
-        Assert.Less(can.transform.position.z, corner.z, "inside the north fence");
+        Vector3 fenceEnd = new Vector3(4.98f, 0f, 6.8f);
+        Assert.Less(Flat(can.transform.position - fenceEnd), 1.5f, "the can lies by the end of the east fence");
+        Assert.Greater(can.transform.position.x, fenceEnd.x + 0.3f, "outside the east fence");
         Assert.Less(Flat(can.transform.position - pond), 7f, "close to the pond");
-        StringAssert.Contains("nearest the pond", (string)Call(can, "GetWhereText"));
+        StringAssert.Contains("path to the pond", (string)Call(can, "GetWhereText"));
         StringAssert.Contains("Pick up the hoe", GuideText(), "the guide tells the player what to do first");
     }
 

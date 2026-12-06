@@ -20776,7 +20776,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.15
+      value: 5.55
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20784,7 +20784,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.45
+      value: 6.2
       objectReference: {fileID: 0}
     - target: {fileID: 1134085390059946219, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -20816,7 +20816,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2143076022031800964, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: whereText
-      value: in the corner of the field nearest the pond
+      value: by the path to the pond
       objectReference: {fileID: 0}
     - target: {fileID: 2395324236071981672, guid: 2bea35ec20a154fe38274a2ac0cd211d, type: 3}
       propertyPath: m_Name

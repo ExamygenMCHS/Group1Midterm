@@ -264,7 +264,7 @@ public class GameFlowAndBalanceTests : HW5TestBase
     }
 
     // A bot walks the shortest sensible route at the real player speed with real energy rules and real day ticks:
-    // (Hotbar) it picks up the hoe at the barrel and the watering can in the field's corner nearest the pond and fills it
+    // (Hotbar) it picks up the hoe at the barrel and the watering can by the path to the pond and fills it
     // at the pond (a new farm has no well), then tills and waters
     // tile after tile in a snake pattern, fills the can again at the pond when it runs dry (a full can waters 8 tiles)
     // and goes to the sleep area once when the energy runs out. It is the best case; a human needs roughly 1.4x as long.
@@ -292,11 +292,12 @@ public class GameFlowAndBalanceTests : HW5TestBase
         // through the gap in the east fence to the pond, where the path meets the water
         Vector3[] toPond = { new Vector3(4.6f, 0f, 5.0f), new Vector3(6.6f, 0f, 5.65f), new Vector3(7.2f, 0f, 7.0f) };
 
-        // the tools first: the hoe leaning on the barrel, then the can in the field's corner nearest the pond, filled there
+        // the tools first: the hoe leaning on the barrel, then the can outside the east fence by the path, filled at the pond
         float start = Time.time;
         yield return Walk(rb, PickupOf("Hoe").transform.position + new Vector3(0.5f, 0f, -0.6f), speed);
         yield return UseWhatIsInReach("the hoe");
-        yield return Walk(rb, PickupOf("WateringCan").transform.position + new Vector3(0.5f, 0f, -0.6f), speed);
+        yield return Walk(rb, toPond[0], speed);
+        yield return Walk(rb, PickupOf("WateringCan").transform.position + new Vector3(0.3f, 0f, -0.6f), speed);
         yield return UseWhatIsInReach("the watering can");
         foreach (Vector3 p in toPond)
             yield return Walk(rb, p, speed);

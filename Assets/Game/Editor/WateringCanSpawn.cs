@@ -3,16 +3,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-//where the watering can lies on a new farm: on the ground inside the north-east corner of the field fence, the corner
-//nearest the pond (the well is an upgrade now, so the can no longer waits by it). Only The Farm's pickup moves; the
+//where the watering can lies on a new farm: on the ground just outside the field's east fence, where it ends at the
+//path to the pond (the well is an upgrade now, so the can no longer waits by it). Only The Farm's pickup moves; the
 //prefab and the intro's copy keep their values. Running it again changes nothing.
 public static class WateringCanSpawn
 {
     private const string FarmScenePath = "Assets/Game/Scenes/The Farm.unity";
-    //inside the corner where the east fence (x 4.98) meets the north fence (z 8.9): clear of both fences, the scarecrow, the field's
-    //last row of tiles (z up to 6.8) and of the path through the east gap to the pond
-    public static readonly Vector3 Spot = new Vector3(4.15f, 0f, 8.45f);
-    public const string WhereText = "in the corner of the field nearest the pond";
+    //east of the end post of the east fence (x 4.98, z 6.8), on the grass beside the path through the east gap to the pond
+    public static readonly Vector3 Spot = new Vector3(5.55f, 0f, 6.2f);
+    public const string WhereText = "by the path to the pond";
 
     [MenuItem("Tools/Well/Place Watering Can")]
     public static void PlaceMenu()
