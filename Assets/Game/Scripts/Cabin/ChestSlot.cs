@@ -5,11 +5,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 //one square in the chest window (built by ChestPanel): the icon and count of one stack - seeds, crops, wood or stone,
-//fish, bait or a tool. Left click moves the whole stack to the other side (bag <-> chest), right click moves one.
+//fish, bait, a tool or sprinklers. Left click moves the whole stack to the other side (bag <-> chest), right click moves one.
 public class ChestSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     //what a stack is made of
-    public enum Kind { Empty, Seeds, Harvest, Resource, Fish, Bait, Tool }
+    public enum Kind { Empty, Seeds, Harvest, Resource, Fish, Bait, Tool, Sprinkler }
 
     //one stack as the chest window lists it
     public struct Stack
@@ -20,6 +20,7 @@ public class ChestSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandl
         public FishData fish;
         public BaitData bait;
         public ToolManager.ToolType tool;
+        public SprinklerData sprinkler;
         public InventoryItemData item;//its bag item: the icon and the click sound
         public int amount;
     }
@@ -37,6 +38,7 @@ public class ChestSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandl
     public FishData Fish { get { return Contents.fish; } }
     public BaitData Bait { get { return Contents.bait; } }
     public ToolManager.ToolType Tool { get { return Contents.tool; } }
+    public SprinklerData Sprinkler { get { return Contents.sprinkler; } }
     public InventoryItemData Item { get { return Contents.item; } }
 
     public Action<ChestSlot, bool> clicked;//the slot, true = move the whole stack
@@ -106,6 +108,7 @@ public class ChestSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandl
             case Kind.Fish: name = stack.fish != null ? stack.fish.fishName : "?"; break;
             case Kind.Bait: name = stack.bait != null ? stack.bait.NameFor(stack.amount) : "?"; break;
             case Kind.Tool: return Hotbar.TitleName(stack.tool);
+            case Kind.Sprinkler: name = stack.sprinkler != null ? stack.sprinkler.displayName : "?"; break;
             default: name = stack.item != null ? stack.item.itemName : "?"; break;
         }
         return name + "  x" + stack.amount;

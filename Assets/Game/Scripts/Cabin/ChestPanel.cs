@@ -8,8 +8,8 @@ using UnityEngine.UI;
 
 //the window of the storage chest in the cabin: the chest's stacks on top, the bag's below.
 //Clicking a stack moves it to the other side (right click: just one). Everything the bag holds except the coins can go
-//in the chest: seeds, crops, wood and stone, fish (each keeps its weight), bait (each lure keeps its casts) and tools.
-//What lies in the chest is kept in FarmInventory (chest, chestResources, chestFish, chestBaits, chestTools), apart from
+//in the chest: seeds, crops, wood and stone, fish (each keeps its weight), bait (each lure keeps its casts), tools and sprinklers.
+//What lies in the chest is kept in FarmInventory (chest, chestResources, chestFish, chestBaits, chestTools, chestSprinklers), apart from
 //the bag, so the trader's store and the wholesale truck never sell it.
 //The window is built in code the first time a chest opens, in the colours of the trader's shop. While it is open the
 //farm controls wait, the same way the trader's shop pauses them.
@@ -264,6 +264,9 @@ public class ChestPanel : MonoBehaviour
                     return false;//the line is out: the rod stays in the hand
                 moved = toChest ? inventory.StoreToolInChest(stack.tool) : inventory.TakeToolFromChest(stack.tool);
                 break;
+            case ChestSlot.Kind.Sprinkler:
+                moved = toChest ? inventory.StoreSprinklerInChest(stack.sprinkler, amount) : inventory.TakeSprinklerFromChest(stack.sprinkler, amount);
+                break;
         }
         return moved;
     }
@@ -305,14 +308,14 @@ public class ChestPanel : MonoBehaviour
     // ---------------------------------------------------------------- showing the stacks
 
     //the stacks in the bag: tools, then the seeds and harvest of each plant (in the order the plants were first
-    //owned), wood and stone, fish, bait. The coins never go in the chest.
+    //owned), wood and stone, fish, bait, sprinklers. The coins never go in the chest.
     private List<ChestSlot.Stack> StacksInBag()
     {
         List<ChestSlot.Stack> stacks = new List<ChestSlot.Stack>();
         foreach (ToolManager.ToolType tool in ToolOrder)
             if (inventory.HasTool(tool))
                 AddTool(stacks, tool);
-        AddStacks(stacks, inventory.crops, inventory.resources, inventory.fish, inventory.baits);
+        AddStacks(stacks, inventory.crops, inventory.resources, inventory.fish, inventory.baits, inventory.sprinklers);
         return stacks;
     }
 
@@ -323,7 +326,7 @@ public class ChestPanel : MonoBehaviour
         foreach (ToolManager.ToolType tool in ToolOrder)
             if (inventory.IsToolInChest(tool))
                 AddTool(stacks, tool);
-        AddStacks(stacks, inventory.chest, inventory.chestResources, inventory.chestFish, inventory.chestBaits);
+        AddStacks(stacks, inventory.chest, inventory.chestResources, inventory.chestFish, inventory.chestBaits, inventory.chestSprinklers);
         return stacks;
     }
 
@@ -339,7 +342,8 @@ public class ChestPanel : MonoBehaviour
     }
 
     private static void AddStacks(List<ChestSlot.Stack> stacks, List<FarmInventory.CropStock> crops,
-        List<FarmInventory.ResourceStock> resources, List<FarmInventory.FishStock> fish, List<FarmInventory.BaitStock> baits)
+        List<FarmInventory.ResourceStock> resources, List<FarmInventory.FishStock> fish, List<FarmInventory.BaitStock> baits,
+        List<FarmInventory.SprinklerStock> sprinklers)
     {
         foreach (FarmInventory.CropStock stock in crops)
         {
@@ -359,6 +363,9 @@ public class ChestPanel : MonoBehaviour
         foreach (FarmInventory.BaitStock stock in baits)
             if (stock.bait != null && stock.count > 0)
                 stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Bait, bait = stock.bait, item = stock.bait.item, amount = stock.count });
+        foreach (FarmInventory.SprinklerStock stock in sprinklers)
+            if (stock.sprinkler != null && stock.count > 0)
+                stacks.Add(new ChestSlot.Stack { kind = ChestSlot.Kind.Sprinkler, sprinkler = stock.sprinkler, item = stock.sprinkler.item, amount = stock.count });
     }
 
     public void Refresh()

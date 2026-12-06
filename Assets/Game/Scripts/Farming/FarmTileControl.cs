@@ -113,7 +113,14 @@ public class FarmTileControl:MonoBehaviour
 
     public void WaterTile()
     {
-        PlayTileSound(waterClip);
+        WaterTile(true);
+    }
+
+    //withSound false: a sprinkler waters many plots at once and plays its own spray instead
+    public void WaterTile(bool withSound)
+    {
+        if (withSound)
+            PlayTileSound(waterClip);
         if (tileCond == FarmTileCond.Grass)
             return;//water still lands if the tile reverted to grass during the animation
         daysPassedSinceLastInteraction = 0;

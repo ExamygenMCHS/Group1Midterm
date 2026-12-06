@@ -207,6 +207,10 @@ public class FarmBag : MonoBehaviour
             //wood and stone from the trees and rocks
             foreach (ResourceData resource in AllResources())
                 SyncItem(resource.item, inventory.GetResource(resource));
+            //sprinklers not placed yet (selected in the hotbar, they are placed with a click)
+            foreach (FarmInventory.SprinklerStock stock in inventory.sprinklers)
+                if (stock.sprinkler != null)
+                    SyncItem(stock.sprinkler.item, stock.count);
             //the fish caught, one item per fish
             foreach (FarmInventory.FishStock stock in inventory.fish)
                 if (stock.fish != null)

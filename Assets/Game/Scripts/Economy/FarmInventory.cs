@@ -105,6 +105,24 @@ public class FarmInventory : MonoBehaviour
     //things in the world that can be picked up once per game (the old lure by the pond)
     public List<string> takenPickups = new List<string>();
 
+    //sprinklers: bought from the trader once the well stands, in the bag (or the chest) until placed on a corner point
+    //between the plots. A placed one is remembered by its corner, so The Farm puts it back after a trip.
+    [Serializable]
+    public class SprinklerStock
+    {
+        public SprinklerData sprinkler;
+        public int count;
+    }
+    [Serializable]
+    public class SprinklerSpot
+    {
+        public SprinklerData sprinkler;
+        public string corner;//SprinklerField.CornerKey of the corner point it stands on
+    }
+    public List<SprinklerStock> sprinklers = new List<SprinklerStock>();//in the bag
+    public List<SprinklerStock> chestSprinklers = new List<SprinklerStock>();
+    public List<SprinklerSpot> placedSprinklers = new List<SprinklerSpot>();
+
     //this event gets fired every time a seed, crop or upgrade count changes, so the GUI can update
     public UnityEvent inventoryChangedEvent = new UnityEvent();
     //this event gets fired every time something goes into or comes out of the chest
@@ -203,6 +221,8 @@ public class FarmInventory : MonoBehaviour
         foreach (FishStock stock in chestFish)
             total += stock.weights.Count;
         foreach (BaitStock stock in chestBaits)
+            total += stock.count;
+        foreach (SprinklerStock stock in chestSprinklers)
             total += stock.count;
         total += chestTools.Count;
         return total;
@@ -396,6 +416,37 @@ public class FarmInventory : MonoBehaviour
         return added;
     }
 
+    // ---- Chest: sprinklers
+
+    public int GetChestSprinklers(SprinklerData sprinkler)
+    {
+        return sprinkler == null ? 0 : SprinklerIn(chestSprinklers, sprinkler).count;
+    }
+
+    public bool StoreSprinklerInChest(SprinklerData sprinkler, int amount)
+    {
+        return MoveSprinkler(sprinklers, chestSprinklers, sprinkler, amount);
+    }
+
+    public bool TakeSprinklerFromChest(SprinklerData sprinkler, int amount)
+    {
+        return MoveSprinkler(chestSprinklers, sprinklers, sprinkler, amount);
+    }
+
+    private bool MoveSprinkler(List<SprinklerStock> from, List<SprinklerStock> to, SprinklerData sprinkler, int amount)
+    {
+        if (sprinkler == null || amount <= 0)
+            return false;
+        SprinklerStock source = SprinklerIn(from, sprinkler);
+        SprinklerStock target = SprinklerIn(to, sprinkler);
+        if (source.count < amount || amount > int.MaxValue - target.count)
+            return false;
+        source.count -= amount;
+        target.count += amount;
+        ChestMoved();
+        return true;
+    }
+
     // ---- Chest: tools. A tool in the chest is not in the bag (HasTool is false) but still owned (OwnsTool).
     //The watering can keeps its water ('canWater') and the rod its loaded bait while they lie in the chest.
 
@@ -465,6 +516,71 @@ public class FarmInventory : MonoBehaviour
         stock.count -= amount;
         inventoryChangedEvent.Invoke();
         return true;
+    }
+
+    // ---- Sprinklers in the bag, and the ones placed on the farm
+
+    private static SprinklerStock SprinklerIn(List<SprinklerStock> list, SprinklerData sprinkler)
+    {
+        foreach (SprinklerStock stock in list)
+            if (stock.sprinkler == sprinkler)
+                return stock;
+        SprinklerStock added = new SprinklerStock { sprinkler = sprinkler };
+        list.Add(added);
+        return added;
+    }
+
+    //in the bag (not the chest, not the placed ones)
+    public int GetSprinklers(SprinklerData sprinkler)
+    {
+        return sprinkler == null ? 0 : SprinklerIn(sprinklers, sprinkler).count;
+    }
+
+    public void AddSprinklers(SprinklerData sprinkler, int amount)
+    {
+        if (sprinkler == null || amount <= 0 || amount > int.MaxValue - GetSprinklers(sprinkler))
+            return;
+        SprinklerIn(sprinklers, sprinkler).count += amount;
+        inventoryChangedEvent.Invoke();
+    }
+
+    //the sprinkler standing on this corner (null when the corner is free)
+    public SprinklerSpot SprinklerAt(string corner)
+    {
+        if (string.IsNullOrEmpty(corner))
+            return null;
+        foreach (SprinklerSpot spot in placedSprinklers)
+            if (spot.corner == corner)
+                return spot;
+        return null;
+    }
+
+    //one sprinkler leaves the bag and stands on the corner; false (and no change) without the well, without one in the
+    //bag, or when the corner is taken
+    public bool TryPlaceSprinkler(SprinklerData sprinkler, string corner)
+    {
+        if (!ownsWell || sprinkler == null || string.IsNullOrEmpty(corner) || SprinklerAt(corner) != null)
+            return false;
+        SprinklerStock stock = SprinklerIn(sprinklers, sprinkler);
+        if (stock.count <= 0)
+            return false;
+        stock.count--;
+        placedSprinklers.Add(new SprinklerSpot { sprinkler = sprinkler, corner = corner });
+        inventoryChangedEvent.Invoke();
+        return true;
+    }
+
+    //the sprinkler on this corner goes back into the bag; returns what it was (null when nothing stood there)
+    public SprinklerData TryPickUpSprinkler(string corner)
+    {
+        SprinklerSpot spot = SprinklerAt(corner);
+        if (spot == null)
+            return null;
+        placedSprinklers.Remove(spot);
+        if (spot.sprinkler != null)
+            SprinklerIn(sprinklers, spot.sprinkler).count++;
+        inventoryChangedEvent.Invoke();
+        return spot.sprinkler;
     }
 
     // ---- Crafting at the workbench: the ingredients come from the bag first, then from the chest (it stands next
