@@ -19,7 +19,7 @@ MonoBehaviour:
   idleRegenPerSecond: 1
   idleDelayInSeconds: 1
   playerSpeed: 2.75
-  dayLengthInSeconds: 30
+  dayLengthInSeconds: 60
   daysUntilTileReverts: 6
   harvestCost: 5
   speedBootsMultiplier: 1.4

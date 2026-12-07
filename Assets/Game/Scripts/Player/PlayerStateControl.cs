@@ -10,7 +10,7 @@ public class PlayerStateControl : MonoBehaviour
 {
     public enum PlayerState //used for the switch states
     {
-        Idle, Walking, Tilling, Watering, Planting, Harvesting, Resting, Fishing
+        Idle, Walking, Tilling, Watering, Planting, Harvesting, Resting, Fishing, Mining, Chopping
     }
     public PlayerState playerState = PlayerState.Idle;
 
@@ -41,6 +41,14 @@ public class PlayerStateControl : MonoBehaviour
     private float harvestingSeconds = 0.62f;
     [SerializeField, Range(0f, 1f)]
     private float harvestingHitAt = 0.5f;//the sickle cuts the stem
+    [SerializeField]
+    private float miningSeconds = 0.7f;
+    [SerializeField, Range(0f, 1f)]
+    private float miningHitAt = 0.5f;//the pickaxe strikes the ground
+    [SerializeField]
+    private float choppingSeconds = 0.65f;
+    [SerializeField, Range(0f, 1f)]
+    private float choppingHitAt = 0.5f;//the axe bites into the trunk
 
     private float actionTime = 0f;
     private float actionSeconds = 0f;
@@ -79,6 +87,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Tilling:
             case PlayerState.Watering:
             case PlayerState.Planting:
+            case PlayerState.Mining:
+            case PlayerState.Chopping:
             case PlayerState.Harvesting://an action plays to its end, then the player is free again: action -> Idle
                 actionTime += Time.deltaTime;
                 if (!hitDone && actionTime >= hitTime)
@@ -190,7 +200,8 @@ public class PlayerStateControl : MonoBehaviour
 
     public static bool IsAction(PlayerState state)
     {
-        return state == PlayerState.Tilling || state == PlayerState.Watering || state == PlayerState.Planting || state == PlayerState.Harvesting;
+        return state == PlayerState.Tilling || state == PlayerState.Watering || state == PlayerState.Planting || state == PlayerState.Harvesting
+            || state == PlayerState.Mining || state == PlayerState.Chopping;
     }
 
     public PlayerState GetPlayerState()
@@ -219,6 +230,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Watering: return wateringSeconds;
             case PlayerState.Planting: return plantingSeconds;
             case PlayerState.Harvesting: return harvestingSeconds;
+            case PlayerState.Mining: return miningSeconds;
+            case PlayerState.Chopping: return choppingSeconds;
         }
         return 0f;
     }
@@ -231,6 +244,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Watering: return wateringHitAt;
             case PlayerState.Planting: return plantingHitAt;
             case PlayerState.Harvesting: return harvestingHitAt;
+            case PlayerState.Mining: return miningHitAt;
+            case PlayerState.Chopping: return choppingHitAt;
         }
         return 0f;
     }

@@ -45,11 +45,25 @@ public class ToolGuide : MonoBehaviour
                 return pickup.GetGuideText();
         }
         if (wateringCanTank != null && hotbar.HasItem(ToolManager.ToolType.WateringCan) && wateringCanTank.IsEmpty())
-            return "Fill the watering can at the well or the pond";
+            return FillTip();
         ToolPickup sickle = ToolPickup.Find(ToolManager.ToolType.Sickle);
         if (sickle != null && !hotbar.HasItem(ToolManager.ToolType.Sickle))
             return sickle.GetGuideText();
         return null;
+    }
+
+    //"Fill the watering can at the pond" (just the pond until the farm has a well); made again only when that changes,
+    //since the tip is asked for every frame
+    private string fillPlace, fillTip;
+    private string FillTip()
+    {
+        string place = WaterSource.WhereToFill();
+        if (place != fillPlace)
+        {
+            fillPlace = place;
+            fillTip = "Fill the watering can at " + place;
+        }
+        return fillTip;
     }
 
     private void UpdateTip()

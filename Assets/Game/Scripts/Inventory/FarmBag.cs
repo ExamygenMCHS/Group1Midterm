@@ -39,12 +39,19 @@ public class FarmBag : MonoBehaviour
     private InventoryItemData sickleItem;
     [SerializeField]
     private InventoryItemData fishingRodItem;
+    [SerializeField]
+    private InventoryItemData pickaxeItem;
+    [SerializeField]
+    private InventoryItemData axeItem;
     [Tooltip("The coins of the Farm Fund (stackable, Max Stack 1000)")]
     [SerializeField]
     private InventoryItemData coinItem;
     [Tooltip("The seeds of these plants go into the bag in this order (after the hoe and the can, before the sickle), their harvest last")]
     [SerializeField]
     private PlantData[] crops;
+    [Tooltip("Wood and stone go into the bag in this order after the harvest (any other resource the player has after them)")]
+    [SerializeField]
+    private ResourceData[] resources;
 
     [Header("Farming level (leave empty in the store)")]
     [Tooltip("The hoe, the watering can and the sickle are given to the player when the level starts")]
@@ -166,7 +173,7 @@ public class FarmBag : MonoBehaviour
     private void GiveTools()
     {
         foreach (ToolManager.ToolType tool in new[] { ToolManager.ToolType.Hoe, ToolManager.ToolType.WateringCan, ToolManager.ToolType.Sickle })
-            if (!inventory.HasTool(tool))
+            if (!inventory.OwnsTool(tool))//a tool put away in the chest is not given again
                 inventory.AddTool(tool);
     }
 
@@ -187,6 +194,8 @@ public class FarmBag : MonoBehaviour
                 SyncItem(crop.seedItem, inventory.GetSeeds(crop));
             SyncItem(sickleItem, inventory.sickle ? 1 : 0);
             SyncItem(fishingRodItem, inventory.fishingRod ? 1 : 0);
+            SyncItem(pickaxeItem, inventory.pickaxe ? 1 : 0);
+            SyncItem(axeItem, inventory.axe ? 1 : 0);
             //the bait in the bag (the bait loaded into the rod is not a bag item): worms as one stack, every lure an item
             //of its own. A lure only leaves the bag through TryLoadBait, which removes that very item first, so the
             //lures keep the order of the inventory's list of durabilities
@@ -195,6 +204,13 @@ public class FarmBag : MonoBehaviour
                     SyncItem(stock.bait.item, inventory.GetBait(stock.bait));
             foreach (PlantData crop in allCrops)
                 SyncItem(crop.harvestItem, inventory.GetHarvested(crop));
+            //wood and stone from the trees and rocks
+            foreach (ResourceData resource in AllResources())
+                SyncItem(resource.item, inventory.GetResource(resource));
+            //sprinklers not placed yet (selected in the hotbar, they are placed with a click)
+            foreach (FarmInventory.SprinklerStock stock in inventory.sprinklers)
+                if (stock.sprinkler != null)
+                    SyncItem(stock.sprinkler.item, stock.count);
             //the fish caught, one item per fish
             foreach (FarmInventory.FishStock stock in inventory.fish)
                 if (stock.fish != null)
@@ -230,6 +246,20 @@ public class FarmBag : MonoBehaviour
         foreach (FarmInventory.CropStock stock in inventory.crops)
             if (stock.crop != null && !all.Contains(stock.crop))
                 all.Add(stock.crop);
+        return all;
+    }
+
+    //the resources listed here first, then any other resource the player has gathered
+    private List<ResourceData> AllResources()
+    {
+        List<ResourceData> all = new List<ResourceData>();
+        if (resources != null)
+            foreach (ResourceData resource in resources)
+                if (resource != null && !all.Contains(resource))
+                    all.Add(resource);
+        foreach (FarmInventory.ResourceStock stock in inventory.resources)
+            if (stock.resource != null && !all.Contains(stock.resource))
+                all.Add(stock.resource);
         return all;
     }
 
@@ -274,6 +304,10 @@ public class FarmBag : MonoBehaviour
             slot.tool = ToolManager.ToolType.Sickle;
         else if (data == fishingRodItem)
             slot.tool = ToolManager.ToolType.FishingRod;
+        else if (data == pickaxeItem)
+            slot.tool = ToolManager.ToolType.Pickaxe;
+        else if (data == axeItem)
+            slot.tool = ToolManager.ToolType.Axe;
         else
             foreach (PlantData crop in AllCrops())
                 if (crop.seedItem == data)
@@ -503,6 +537,8 @@ public class FarmBag : MonoBehaviour
             case ToolManager.ToolType.WateringCan: return wateringCanItem;
             case ToolManager.ToolType.Sickle: return sickleItem;
             case ToolManager.ToolType.FishingRod: return fishingRodItem;
+            case ToolManager.ToolType.Pickaxe: return pickaxeItem;
+            case ToolManager.ToolType.Axe: return axeItem;
         }
         return null;
     }

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d16608ec8ffd1a45b166fd6024449d2, type: 3}
+  m_Name: Small Sprinkler
+  m_EditorClassIdentifier: FarmGame::SprinklerData
+  displayName: Small Sprinkler
+  description: Waters the 4 plots around it
+  item: {fileID: 11400000, guid: 457db4ac28f777b4899d83b0b34604d8, type: 2}
+  price: 50
+  reach: 1
+  prefab: {fileID: 8229578031915068144, guid: 84e44a1520188cb46a16facd1a179696, type: 3}

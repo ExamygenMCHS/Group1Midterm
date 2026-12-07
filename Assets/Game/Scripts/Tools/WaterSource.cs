@@ -18,6 +18,26 @@ public class WaterSource : WorldInteractable
     [SerializeField]
     private AudioSource fillSound;//optional
 
+    //where the can can be filled right now, for the hints: "the well or the pond", or just "the pond" while the farm
+    //has no well yet (brief: "the well or pond", for the water meter's short line)
+    public static string WhereToFill(bool brief = false)
+    {
+        bool well = false, other = false;
+        foreach (WorldInteractable thing in All)
+            if (thing is WaterSource water)
+            {
+                if (water.sourceName == "well")
+                    well = true;
+                else
+                    other = true;
+            }
+        if (well && !other)
+            return "the well";
+        if (other && !well)
+            return "the pond";
+        return brief ? "the well or pond" : "the well or the pond";
+    }
+
     public bool IsOverWater(Vector3 position)
     {
         Vector3 offset = position - transform.position;

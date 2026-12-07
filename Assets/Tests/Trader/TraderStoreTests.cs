@@ -20,7 +20,7 @@ public class TraderStoreTests : HW6TestBase
         {
             (ShopTabs.Tab.BuySeeds, new[] { "Row - Sunflower Seeds", "Row - Pumpkin Seeds" }),
             (ShopTabs.Tab.SellCrops, new[] { "Row - Sell Sunflowers", "Row - Sell Pumpkins" }),
-            (ShopTabs.Tab.Equipment, new[] { "Row - Speed Boots", "Row - Bag", "Row - Field Deed" }),
+            (ShopTabs.Tab.Equipment, new[] { "Row - Speed Boots", "Row - Bag", "Row - Field Deed", "Row - Pickaxe", "Row - Axe" }),
         };
         foreach (var (tab, names) in catalog)
         {
@@ -42,13 +42,16 @@ public class TraderStoreTests : HW6TestBase
         ButtonNamed("Tab - Sell Crops").onClick.Invoke();
         Assert.AreEqual(ShopTabs.Tab.SellCrops, tabs.Current);
         foreach (StoreItemRow row in Shop().Rows)
-            Assert.AreEqual(row.GetKind() == StoreItemRow.RowKind.SellHarvest, row.gameObject.activeInHierarchy, row.name);
+            Assert.AreEqual(row.GetKind() == StoreItemRow.RowKind.SellHarvest || row.GetKind() == StoreItemRow.RowKind.SellResource,
+                row.gameObject.activeInHierarchy, row.name);//crops, wood and stone
 
         ButtonNamed("Tab - Equipment").onClick.Invoke();
         foreach (StoreItemRow row in Shop().Rows)
         {
             bool equipment = row.GetKind() == StoreItemRow.RowKind.BuyBag || row.GetKind() == StoreItemRow.RowKind.BuySpeedBoots
-                || row.GetKind() == StoreItemRow.RowKind.BuyFieldDeed;
+                || row.GetKind() == StoreItemRow.RowKind.BuyPickaxe || row.GetKind() == StoreItemRow.RowKind.BuyAxe
+                || row.GetKind() == StoreItemRow.RowKind.BuyFieldDeed || row.GetKind() == StoreItemRow.RowKind.BuyWell
+                || row.GetKind() == StoreItemRow.RowKind.BuySprinkler;
             Assert.AreEqual(equipment, row.gameObject.activeInHierarchy, row.name);
         }
 

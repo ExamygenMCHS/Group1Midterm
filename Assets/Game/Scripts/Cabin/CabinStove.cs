@@ -37,7 +37,7 @@ public class CabinStove : WorldInteractable
     public override string GetPrompt(WorldInteractor player)
     {
         if (FarmFund.Instance == null || cabin == null || !cabin.Contains(player.transform.position) ||
-            ChestPanel.IsAnyOpen || TraderShopPanel.IsAnyOpen)
+            ChestPanel.IsAnyOpen || TraderShopPanel.IsAnyOpen || WorkbenchPanel.IsAnyOpen)
             return null;
         return "Cook and pack a meal";
     }

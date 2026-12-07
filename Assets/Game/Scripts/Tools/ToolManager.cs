@@ -13,7 +13,7 @@ public class ToolManager : MonoBehaviour
 {
     public enum ToolType //used for the switch states
     {
-        None, Hoe, WateringCan, SeedBag, Sickle, FishingRod
+        None, Hoe, WateringCan, SeedBag, Sickle, FishingRod, Pickaxe, Axe
     }
     public ToolType curTool = ToolType.None;
 
@@ -38,8 +38,12 @@ public class ToolManager : MonoBehaviour
     private GameObject sicklePrefab;
     [SerializeField]
     private GameObject fishingRodPrefab;
+    [SerializeField]
+    private GameObject pickaxePrefab;
+    [SerializeField]
+    private GameObject axePrefab;
 
-    private GameObject hoe, wateringCan, seedBag, sickle, fishingRod;//spawned once, then shown and hidden
+    private GameObject hoe, wateringCan, seedBag, sickle, fishingRod, pickaxe, axe;//spawned once, then shown and hidden
     private ToolType shownTool = ToolType.None;//the model in the farmer's hand right now
     private FarmBag bag;//the inventory bag (null in levels without it)
 
@@ -81,6 +85,12 @@ public class ToolManager : MonoBehaviour
                 break;
             case PlayerStateControl.PlayerState.Harvesting://mature plants are cut with the sickle
                 SwitchTool(ToolType.Sickle);
+                break;
+            case PlayerStateControl.PlayerState.Mining://one swing of the pickaxe
+                SwitchTool(ToolType.Pickaxe);
+                break;
+            case PlayerStateControl.PlayerState.Chopping://one chop of the axe
+                SwitchTool(ToolType.Axe);
                 break;
             case PlayerStateControl.PlayerState.Resting://in bed: empty hands
                 SwitchTool(ToolType.None);
@@ -164,6 +174,12 @@ public class ToolManager : MonoBehaviour
             case ToolType.FishingRod:
                 if (fishingRod == null && spawnIfMissing) fishingRod = Spawn(fishingRodPrefab);
                 return fishingRod;
+            case ToolType.Pickaxe:
+                if (pickaxe == null && spawnIfMissing) pickaxe = Spawn(pickaxePrefab);
+                return pickaxe;
+            case ToolType.Axe:
+                if (axe == null && spawnIfMissing) axe = Spawn(axePrefab);
+                return axe;
         }
         return null;
     }

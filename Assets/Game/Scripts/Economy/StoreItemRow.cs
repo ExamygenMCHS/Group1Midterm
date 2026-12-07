@@ -14,7 +14,12 @@ public class StoreItemRow : MonoBehaviour
         BuyBag,//one-time item: the inventory bag that shows the seeds, harvest and tools
         BuyBait,//worms or lures, any number
         SellFish,//caught fish of one kind, the heaviest first
-        BuyFieldDeed
+        BuyFieldDeed,
+        BuyPickaxe,//one-time tool, equipped from the hotbar
+        BuyAxe,//one-time tool, equipped from the hotbar
+        SellResource,//wood or stone from the bag (new kinds go at the end: the prefab stores the kind as a number)
+        BuyWell,//one-time upgrade: the well by the cabin
+        BuySprinkler//sprinklers, any number; locked until the well stands
     }
     [SerializeField]
     private RowKind kind = RowKind.BuySeeds;
@@ -25,9 +30,25 @@ public class StoreItemRow : MonoBehaviour
     [SerializeField]
     private FishData fish;//the fish for fish rows
     [SerializeField]
+    private ResourceData resource;//wood or stone for resource rows
+    [SerializeField]
+    private SprinklerData sprinkler;//the sprinkler for sprinkler rows
+    [Tooltip("Sprinkler rows: the lock shown on the icon until the well stands")]
+    [SerializeField]
+    private GameObject lockIcon;
+    [Tooltip("Sprinkler rows: fades the whole row while it is locked")]
+    [SerializeField]
+    private CanvasGroup rowGroup;
+    [SerializeField, Range(0f, 1f)]
+    private float lockedAlpha = 0.5f;
+    [SerializeField]
     private int speedBootsPrice = 35;
     [SerializeField]
     private int bagPrice = 40;
+    [SerializeField]
+    private int pickaxePrice = 50;
+    [SerializeField]
+    private int axePrice = 50;
     [SerializeField]
     private EnergySettings settings;//for the speed boots' speed bonus shown in the row
     [SerializeField]
@@ -76,6 +97,20 @@ public class StoreItemRow : MonoBehaviour
     {
         return fish;
     }
+    public ResourceData GetResource()
+    {
+        return resource;
+    }
+    public SprinklerData GetSprinkler()
+    {
+        return sprinkler;
+    }
+    //a sprinkler row before the well stands: greyed out, with a lock, and Buy does nothing
+    public bool IsLocked()
+    {
+        FarmInventory inventory = Inventory();
+        return kind == RowKind.BuySprinkler && (inventory == null || !inventory.ownsWell);
+    }
     public int GetQuantity()
     {
         return quantity;
@@ -91,8 +126,13 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuySpeedBoots: return speedBootsPrice;
             case RowKind.BuyBag: return bagPrice;
             case RowKind.BuyFieldDeed: return FarmFund.FieldDeedPrice;
+            case RowKind.BuyWell: return FarmFund.WellPrice;
             case RowKind.BuyBait: return bait != null ? bait.price : 0;
             case RowKind.SellFish: return fish != null ? fish.pricePerPound : 0;
+            case RowKind.BuyPickaxe: return pickaxePrice;
+            case RowKind.BuyAxe: return axePrice;
+            case RowKind.SellResource: return resource != null ? resource.sellPrice : 0;
+            case RowKind.BuySprinkler: return sprinkler != null ? sprinkler.price : 0;
         }
         return 0;
     }
@@ -142,11 +182,26 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyFieldDeed:
                 store.BuyFieldDeed();
                 break;
+            case RowKind.BuyWell:
+                store.BuyWell();
+                break;
             case RowKind.BuyBait:
                 store.BuyBait(bait, quantity);
                 break;
             case RowKind.SellFish:
                 store.SellFish(fish, quantity);
+                break;
+            case RowKind.BuyPickaxe:
+                store.BuyPickaxe(pickaxePrice);
+                break;
+            case RowKind.BuyAxe:
+                store.BuyAxe(axePrice);
+                break;
+            case RowKind.SellResource:
+                store.SellResource(resource, quantity);
+                break;
+            case RowKind.BuySprinkler:
+                store.BuySprinkler(sprinkler, quantity);
                 break;
         }
     }
@@ -159,9 +214,14 @@ public class StoreItemRow : MonoBehaviour
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetHarvested(crop) : 1);
             case RowKind.SellFish:
                 return Mathf.Max(1, Inventory() != null ? Inventory().GetFishCount(fish) : 1);
+            case RowKind.SellResource:
+                return Mathf.Max(1, Inventory() != null ? Inventory().GetResource(resource) : 1);
             case RowKind.BuySpeedBoots:
             case RowKind.BuyBag:
             case RowKind.BuyFieldDeed:
+            case RowKind.BuyWell:
+            case RowKind.BuyPickaxe:
+            case RowKind.BuyAxe:
                 return 1;
         }
         return 99;
@@ -170,19 +230,20 @@ public class StoreItemRow : MonoBehaviour
     //called by the store whenever the fund or the inventory changes
     public void Refresh()
     {
-        if (kind == RowKind.SellHarvest || kind == RowKind.SellFish)
+        bool selling = kind == RowKind.SellHarvest || kind == RowKind.SellFish || kind == RowKind.SellResource;
+        if (selling)
             quantity = Mathf.Clamp(quantity, 1, MaxQuantity());
         FarmInventory inventory = Inventory();
         int fund = FarmFund.Instance != null ? FarmFund.Instance.fund : 0;
 
-        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyFieldDeed;
+        bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyPickaxe || kind == RowKind.BuyAxe || kind == RowKind.BuyFieldDeed
+            || kind == RowKind.BuyWell;
         if (kind == RowKind.SellFish)
             priceLabel.text = "$ " + GetUnitPrice() + " / lb";
         else
             priceLabel.text = "$ " + GetUnitPrice() + (oneOfAKind ? "" : " each");
         if (quantityLabel != null)
             quantityLabel.text = quantity.ToString();
-        bool selling = kind == RowKind.SellHarvest || kind == RowKind.SellFish;
         if (totalLabel != null)
             totalLabel.text = (selling ? "Earn $ " : "Total $ ") + GetTotalPrice();
 
@@ -213,12 +274,30 @@ public class StoreItemRow : MonoBehaviour
                     actionLabel.text = ownedField ? "Owned" : "Buy";
                 canDo = !ownedField && fund >= FarmFund.FieldDeedPrice;
                 break;
+            case RowKind.BuyWell:
+                bool ownedWell = inventory != null && inventory.ownsWell;
+                ownedLabel.text = ownedWell ? "Owned" : "Water at home; unlocks sprinklers";
+                if (actionLabel != null)
+                    actionLabel.text = ownedWell ? "Owned" : "Buy";
+                canDo = !ownedWell && fund >= FarmFund.WellPrice;
+                break;
             case RowKind.BuyBag:
                 bool hasBag = inventory != null && inventory.bag;
                 ownedLabel.text = hasBag ? "Owned: open it with B" : "Holds seeds, harvest, tools";
                 if (actionLabel != null)
                     actionLabel.text = hasBag ? "Owned" : "Buy";
                 canDo = !hasBag && fund >= bagPrice;
+                break;
+            case RowKind.BuyPickaxe:
+            case RowKind.BuyAxe:
+                bool pickaxe = kind == RowKind.BuyPickaxe;
+                ToolManager.ToolType toolType = pickaxe ? ToolManager.ToolType.Pickaxe : ToolManager.ToolType.Axe;
+                bool hasTool = inventory != null && inventory.OwnsTool(toolType);
+                bool inChest = hasTool && inventory.IsToolInChest(toolType);
+                ownedLabel.text = inChest ? "Owned: in your chest" : hasTool ? "Owned: select it in the hotbar" : (pickaxe ? "A sturdy iron pickaxe" : "A sharp woodcutter's axe");
+                if (actionLabel != null)
+                    actionLabel.text = hasTool ? "Owned" : "Buy";
+                canDo = !hasTool && fund >= GetUnitPrice();
                 break;
             case RowKind.BuyBait:
                 //the bag and the rod together
@@ -233,6 +312,23 @@ public class StoreItemRow : MonoBehaviour
                 ownedLabel.text = inBag;
                 canDo = fishCount >= quantity;
                 break;
+            case RowKind.SellResource:
+                int pieces = inventory != null ? inventory.GetResource(resource) : 0;
+                ownedLabel.text = "In bag: " + pieces;
+                canDo = pieces >= quantity;
+                break;
+            case RowKind.BuySprinkler:
+                if (IsLocked())
+                {
+                    ownedLabel.text = SprinklerData.WellRequired;
+                    canDo = false;
+                    break;
+                }
+                int sprinklers = inventory != null && sprinkler != null ? inventory.GetSprinklers(sprinkler) : 0;
+                string about = sprinkler != null ? sprinkler.description : "";
+                ownedLabel.text = sprinklers > 0 ? about + "   You have " + sprinklers : about;
+                canDo = fund >= GetTotalPrice();
+                break;
         }
         //the button stays clickable, so a click without enough fund can explain why nothing was bought
         if (actionButton != null)
@@ -245,6 +341,26 @@ public class StoreItemRow : MonoBehaviour
             minusButton.interactable = quantity > 1;
         if (plusButton != null)
             plusButton.interactable = quantity < MaxQuantity();
+        if (kind == RowKind.BuySprinkler)
+            ShowLock(IsLocked());
+    }
+
+    //greys the row out, shows the lock and turns the buttons off (only sprinkler rows lock)
+    private void ShowLock(bool locked)
+    {
+        if (lockIcon != null && lockIcon.activeSelf != locked)
+            lockIcon.SetActive(locked);
+        if (rowGroup != null)
+            rowGroup.alpha = locked ? lockedAlpha : 1f;
+        if (actionButton != null)
+            actionButton.interactable = !locked;
+        if (locked)
+        {
+            if (minusButton != null)
+                minusButton.interactable = false;
+            if (plusButton != null)
+                plusButton.interactable = false;
+        }
     }
 
     private static FarmInventory Inventory()

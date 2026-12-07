@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 //the water in the watering can. Every watering uses one fill; a full can (EnergySettings.wateringCanCapacity,
-//8) waters half of the 16 tiles, so the farm takes at least two full cans. The can is found empty next to the well and
-//is filled at the well or the pond (WaterSource). The amount is kept in the Farm Fund's inventory, so it carries over
+//8) waters half of the 16 tiles, so the farm takes at least two full cans. The can is found empty in the field corner by the pond and
+//is filled at the pond, or at the well once the farm has one (WaterSource). The amount is kept in the Farm Fund's inventory, so it carries over
 //to the next level like the tools do.
 public class WateringCanTank : MonoBehaviour
 {

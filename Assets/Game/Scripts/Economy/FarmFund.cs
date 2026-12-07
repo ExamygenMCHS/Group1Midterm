@@ -76,6 +76,20 @@ public class FarmFund : MonoBehaviour
         return true;
     }
 
+    public const int WellPrice = 100;
+
+    //the well by the cabin (it can be built at the workbench instead)
+    public bool TryBuyWell()
+    {
+        if (Inventory.ownsWell || fund < WellPrice)
+            return false;
+        fund -= WellPrice;
+        Inventory.ownsWell = true;
+        fundChangedEvent.Invoke();
+        Inventory.inventoryChangedEvent.Invoke();
+        return true;
+    }
+
     public void AddFund(int amount)
     {
         if (amount < 0 || (long)fund + amount > int.MaxValue)

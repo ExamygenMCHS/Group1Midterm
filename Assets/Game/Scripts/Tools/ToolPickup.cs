@@ -1,6 +1,6 @@
 using UnityEngine;
 
-//a tool lying in the world (the hoe leaning on the barrel, the watering can by the well, the sickle by the
+//a tool lying in the world (the hoe leaning on the barrel, the watering can in the field corner by the pond, the sickle by the
 //fence). Standing next to it shows "E  Pick up the hoe"; E puts it into the hotbar (the Farm Fund's inventory) and
 //into the player's hand. A tool the player already owns (picked up in an earlier level) is not placed again.
 //A bobbing arrow above it shows where it is until it is picked up.
@@ -37,7 +37,7 @@ public class ToolPickup : WorldInteractable
     private void Start()
     {
         //the player brought this tool from an earlier level: it is not lying here any more
-        if (FarmFund.Instance != null && FarmFund.Instance.Inventory.HasTool(tool))
+        if (FarmFund.Instance != null && FarmFund.Instance.Inventory.OwnsTool(tool))//in the bag or in the chest
         {
             gameObject.SetActive(false);
             return;

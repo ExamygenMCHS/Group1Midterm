@@ -117,7 +117,11 @@ public class Hotbar : MonoBehaviour
         if (Owns(ToolManager.ToolType.Sickle) && next < SlotCount)
             slots[next++].tool = ToolManager.ToolType.Sickle;
         if (Owns(ToolManager.ToolType.FishingRod) && next < SlotCount)
-            slots[next].tool = ToolManager.ToolType.FishingRod;
+            slots[next++].tool = ToolManager.ToolType.FishingRod;
+        if (Owns(ToolManager.ToolType.Pickaxe) && next < SlotCount)
+            slots[next++].tool = ToolManager.ToolType.Pickaxe;
+        if (Owns(ToolManager.ToolType.Axe) && next < SlotCount)
+            slots[next].tool = ToolManager.ToolType.Axe;
         hotbarChangedEvent.Invoke();
         AnnounceIfHeldItemChanged();
     }
@@ -272,6 +276,8 @@ public class Hotbar : MonoBehaviour
             case ToolManager.ToolType.WateringCan: return "watering can";
             case ToolManager.ToolType.Sickle: return "sickle";
             case ToolManager.ToolType.FishingRod: return "fishing rod";
+            case ToolManager.ToolType.Pickaxe: return "pickaxe";
+            case ToolManager.ToolType.Axe: return "axe";
             case ToolManager.ToolType.SeedBag: return crop != null ? crop.cropName.ToLower() + " seeds" : "seeds";
         }
         return "empty hand";

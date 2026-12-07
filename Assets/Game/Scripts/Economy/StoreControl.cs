@@ -215,6 +215,50 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    //the well by the cabin (the workbench can build it instead)
+    public bool BuyWell()
+    {
+        if (farmFund == null || inventory == null)
+            return false;
+        if (!farmFund.TryBuyWell())
+        {
+            feedbackMessage.ShowRejection(inventory.ownsWell ? "You already own the well." :
+                "The well costs $ " + FarmFund.WellPrice + ".");
+            return false;
+        }
+        PlaySound(purchaseSound);
+        feedbackMessage.Show("Well bought! Fill your watering can by the cabin.");
+        return true;
+    }
+
+    //one-time tools: the pickaxe and the axe go into the hotbar and the bag; they have no work to do yet
+    public bool BuyPickaxe(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Pickaxe, price, "You already own the pickaxe.", "Pickaxe bought! Select it in the hotbar to equip it.");
+    }
+
+    public bool BuyAxe(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Axe, price, "You already own the axe.", "Axe bought! Select it in the hotbar to equip it.");
+    }
+
+    private bool BuyTool(ToolManager.ToolType tool, int price, string owned, string bought)
+    {
+        if (inventory == null)
+            return false;
+        if (inventory.OwnsTool(tool))//in the bag or put away in the chest
+        {
+            feedbackMessage.ShowRejection(inventory.IsToolInChest(tool) ? owned + " It is in your chest." : owned);
+            return false;
+        }
+        if (!TryPay(price))
+            return false;
+        inventory.AddTool(tool);
+        PlaySound(purchaseSound);
+        feedbackMessage.Show(bought);
+        return true;
+    }
+
     public bool BuyBag(int price)
     {
         if (inventory == null)
@@ -251,6 +295,32 @@ public class StoreControl : MonoBehaviour
         return true;
     }
 
+    //sprinklers go into the bag; the trader sells them only once the well stands
+    public bool BuySprinkler(SprinklerData sprinkler, int amount)
+    {
+        if (farmFund == null || inventory == null || sprinkler == null || amount <= 0 || sprinkler.price < 0)
+            return false;
+        if (!inventory.ownsWell)
+        {
+            feedbackMessage.ShowRejection(SprinklerData.WellRequired + ".");
+            return false;
+        }
+        long total = (long)sprinkler.price * amount;
+        if (total > int.MaxValue || amount > int.MaxValue - inventory.GetSprinklers(sprinkler))
+        {
+            feedbackMessage.ShowRejection("Choose a smaller number of sprinklers.");
+            return false;
+        }
+        int price = (int)total;
+        if (!TryPay(price))
+            return false;
+        inventory.AddSprinklers(sprinkler, amount);
+        PlaySound(purchaseSound);
+        feedbackMessage.Show("Bought " + amount + " " + sprinkler.LowerName(amount) + " for $ " + price
+            + ". Hold one and click a corner between the plots.");
+        return true;
+    }
+
     public bool SellFish(FishData fish, int amount)
     {
         if (farmFund == null || inventory == null || fish == null || amount <= 0 || fish.pricePerPound < 0)
@@ -269,6 +339,33 @@ public class StoreControl : MonoBehaviour
             return false;
         }
         if (!inventory.TryRemoveFish(fish, amount))
+            return false;
+        int earned = (int)total;
+        farmFund.AddFund(earned);
+        PlaySound(saleSound);
+        feedbackMessage.Show("Sold " + amount + " " + name + " for $ " + earned + ".");
+        return true;
+    }
+
+    //wood and stone from the bag (never from the chest), 'sellPrice' a piece
+    public bool SellResource(ResourceData resource, int amount)
+    {
+        if (farmFund == null || inventory == null || resource == null || amount <= 0 || resource.sellPrice < 0)
+            return false;
+        int owned = inventory.GetResource(resource);
+        string name = resource.LowerName();
+        if (owned < amount)
+        {
+            feedbackMessage.ShowRejection("You have " + owned + " " + name + ", but tried to sell " + amount + ".");
+            return false;
+        }
+        long total = (long)resource.sellPrice * amount;
+        if (total > int.MaxValue - (long)farmFund.fund)
+        {
+            feedbackMessage.ShowRejection("Sell less " + name + " at a time.");
+            return false;
+        }
+        if (!inventory.TryRemoveResource(resource, amount))
             return false;
         int earned = (int)total;
         farmFund.AddFund(earned);

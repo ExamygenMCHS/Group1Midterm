@@ -100,8 +100,13 @@ public class HotbarAndPickupTests : HW6TestBase
             if (t.name == "Barrel")
                 barrel = Mathf.Min(barrel, Flat(t.position - hoe.transform.position));
         Assert.Less(barrel, 0.8f, "leaning on the barrel");
-        Vector3 well = GameObject.Find("FarmScenery").transform.Find("Props/Well").position;
-        Assert.Less(Flat(can.transform.position - well), 1.5f, "the can stands next to the well");
+        // the can lies on the grass just outside the east fence's end post, beside the path to the pond (the well is an upgrade now)
+        Vector3 pond = FindInScene("Pond Water").transform.position;
+        Vector3 fenceEnd = new Vector3(4.98f, 0f, 6.8f);
+        Assert.Less(Flat(can.transform.position - fenceEnd), 1.5f, "the can lies by the end of the east fence");
+        Assert.Greater(can.transform.position.x, fenceEnd.x + 0.3f, "outside the east fence");
+        Assert.Less(Flat(can.transform.position - pond), 7f, "close to the pond");
+        StringAssert.Contains("path to the pond", (string)Call(can, "GetWhereText"));
         StringAssert.Contains("Pick up the hoe", GuideText(), "the guide tells the player what to do first");
     }
 
@@ -151,7 +156,7 @@ public class HotbarAndPickupTests : HW6TestBase
     }
 
     [UnityTest]
-    public IEnumerator WateringCan_IsFoundEmpty_FilledAtTheWell_AndEachWateringUsesOneFill()
+    public IEnumerator WateringCan_IsFoundEmpty_FilledAtTheWellOnceOwned_AndEachWateringUsesOneFill()
     {
         yield return Load(Farm, withTools: false);
         FreezeCalendar();
@@ -163,16 +168,21 @@ public class HotbarAndPickupTests : HW6TestBase
         yield return new WaitForSeconds(0.3f);
         Assert.IsTrue(WaterMeterShown(), "the water meter shows while the can is in the hand");
         StringAssert.Contains("Empty", HudText("WaterMeter/WaterLabel"));
-        StringAssert.Contains("Fill the watering can", GuideText());
+        Assert.AreEqual("Fill the watering can at the pond", GuideText(), "a new farm has no well: only the pond");
 
         Component tile = Tiles()[0];
         Call(tile, "InteractWithFarmTile"); // tilled
         PointAt(tile);
         Assert.IsFalse((bool)Call(InteractPoint(), "InteractWithCurTile"), "an empty can does not water");
         StringAssert.Contains("empty", HudMessage());
+        StringAssert.Contains("Fill it at the pond", HudMessage(), "no well yet: the pond");
         Assert.AreEqual("Tilled", Cond(tile));
 
-        Assert.AreEqual("Fill the watering can at the well", Prompt(), "the can lies right beside the well");
+        // the player buys the well: it goes up by the cabin and fills the can
+        Call(Inventory(), "SetWell", true);
+        StringAssert.Contains("the well or the pond", GuideText(), "now both");
+        yield return StandNear(FindInScene("Well Water").transform.position, new Vector3(1.2f, 0f, -0.6f));
+        Assert.AreEqual("Fill the watering can at the well", Prompt(), "next to the well");
         yield return Press(Key.E);
         Assert.AreEqual(CanCapacity(), CanWater(), "E at the well fills it");
         Assert.AreEqual("The watering can is full", Prompt());

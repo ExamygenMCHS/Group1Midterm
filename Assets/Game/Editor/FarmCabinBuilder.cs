@@ -279,6 +279,7 @@ public static class FarmCabinBuilder
         Table(furniture, new Vector3(0.15f, 0f, 2.1f), colliders);
         Chest(root, new Vector3(-3.0f, 0.025f, 2.12f));
         PlaceStove(furniture);
+        PlaceWorkbench(furniture);
 
         // ---- colliders: solid walls, an open doorway
         float t = LogR * 2f + 0.04f, h = Plate;
@@ -294,7 +295,7 @@ public static class FarmCabinBuilder
         Group(markers, "Door Inside").localPosition = new Vector3((DoorX0 + DoorX1) / 2f, 0f, -HalfD + 0.9f);
 
         foreach (var r in root.GetComponentsInChildren<Transform>())
-            if (r.GetComponent<MeshRenderer>() != null && r.GetComponentInParent<StorageChest>() == null && !r.name.StartsWith("Door"))
+            if (r.GetComponent<MeshRenderer>() != null && r.GetComponentInParent<StorageChest>() == null && r.GetComponentInParent<Workbench>() == null && !r.name.StartsWith("Door"))
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
 
         var cabin = root.gameObject.AddComponent<FarmCabin>();
@@ -399,6 +400,22 @@ public static class FarmCabinBuilder
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Farm/Cabin Stove.prefab");
         var stove = (GameObject)PrefabUtility.InstantiatePrefab(prefab, furniture);
         stove.transform.localPosition = new Vector3(-3.2f, 0.03f, -0.65f);
+    }
+
+    // the workbench (WorkbenchBuilder makes its prefab) along the east wall in the front right corner, its tool board to
+    // the wall and its anvil end toward the front wall: clear of the door, the bed and its rug
+    public static readonly Vector3 WorkbenchLocal = new Vector3(3.88f, 0.025f, -1.2f);
+    public static readonly Quaternion WorkbenchRotation = Quaternion.Euler(0f, 90f, 0f);
+
+    internal static GameObject PlaceWorkbench(Transform furniture)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Farm/Workbench.prefab");
+        if (prefab == null)
+            return null;
+        var bench = (GameObject)PrefabUtility.InstantiatePrefab(prefab, furniture);
+        bench.transform.localPosition = WorkbenchLocal;
+        bench.transform.localRotation = WorkbenchRotation;
+        return bench;
     }
 
     static void Table(Transform parent, Vector3 at, Transform colliders)
