@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 020fabf1b38364049860ece494e1af1c, type: 3}
+  m_Name: Chicken
+  m_EditorClassIdentifier: FarmGame::AnimalData
+  species: 2
+  displayName: Chicken
+  prefab: {fileID: 175951055051183218, guid: 361429365e2323843afc7416b64ba20e, type: 3}
+  food: {fileID: 11400000, guid: 74d9f6cf98d7214419114d3e750a5bad, type: 2}
+  foodPerBirth: 1
+  breedCooldownDays: 2
+  growDays: 2
+  maxInPen: 6
+  product: {fileID: 11400000, guid: cc70d948fa82b0b4cb8d63755efe557e, type: 2}
+  productDays: 1

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 020fabf1b38364049860ece494e1af1c, type: 3}
+  m_Name: Sheep
+  m_EditorClassIdentifier: FarmGame::AnimalData
+  species: 1
+  displayName: Sheep
+  prefab: {fileID: 8445962553738026151, guid: 968f097c879421b40a500faceb07d96b, type: 3}
+  food: {fileID: 11400000, guid: 76551f56200668f4080d736c60c9cc25, type: 2}
+  foodPerBirth: 1
+  breedCooldownDays: 2
+  growDays: 2
+  maxInPen: 6
+  product: {fileID: 11400000, guid: 45b0c618a0715614086b4405530749b0, type: 2}
+  productDays: 3

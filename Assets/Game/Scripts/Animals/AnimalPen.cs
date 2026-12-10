@@ -9,6 +9,10 @@ public class AnimalPen : MonoBehaviour
     [SerializeField]
     private Vector2 size = new Vector2(9f, 6f);
 
+    [Tooltip("Solid things standing in the pen (the coop, the trough): the animals walk round them")]
+    [SerializeField]
+    private BoxCollider[] obstacles = new BoxCollider[0];
+
     private readonly List<FarmAnimal> animals = new List<FarmAnimal>();
 
     public Vector2 Size { get { return size; } }
@@ -46,7 +50,31 @@ public class AnimalPen : MonoBehaviour
         foreach (FarmAnimal other in animals)
             if (other != mover && Closes(from, to, other.transform.position, mover.BodyRadius + other.BodyRadius))
                 return true;
+        foreach (BoxCollider obstacle in obstacles)
+        {
+            if (obstacle == null)
+                continue;
+            float next = Gap(obstacle, to);
+            if (next < mover.BodyRadius && next < Gap(obstacle, from))
+                return true;
+        }
         return farmer != null && Closes(from, to, farmer.position, mover.BodyRadius + farmerRadius);
+    }
+
+    //would a body of this radius at this spot stand in one of the obstacles?
+    public bool InObstacle(Vector3 position, float radius)
+    {
+        foreach (BoxCollider obstacle in obstacles)
+            if (obstacle != null && Gap(obstacle, position) < radius)
+                return true;
+        return false;
+    }
+
+    //distance on the ground from a point to an obstacle (0 inside it)
+    private static float Gap(BoxCollider obstacle, Vector3 position)
+    {
+        position.y = obstacle.bounds.center.y;
+        return Vector3.Distance(position, obstacle.ClosestPoint(position));
     }
 
     private static bool Closes(Vector3 from, Vector3 to, Vector3 obstacle, float reach)

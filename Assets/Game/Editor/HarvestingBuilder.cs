@@ -704,7 +704,9 @@ public static class HarvestingBuilder
         FarmBag bag = Load<GameObject>(BagPrefabPath).GetComponentInChildren<FarmBag>(true);
         Need(new SerializedObject(bag).FindProperty("resources").arraySize == 2, "Bag.prefab resources");
         StoreControl store = Load<GameObject>(ShopPrefabPath).GetComponentInChildren<StoreControl>(true);
-        Need(store.Rows.Count(r => r != null && r.GetKind() == StoreItemRow.RowKind.SellResource && r.GetResource() != null) == 2, "two SellResource rows");
+        foreach (Resource resource in Resources)
+            Need(store.Rows.Any(r => r != null && r.GetKind() == StoreItemRow.RowKind.SellResource && r.GetResource() != null
+                && r.GetResource().name == resource.name), "sell row " + resource.name);
         return string.Join(", ", problems);
     }
 }

@@ -32,6 +32,7 @@ public class FarmAnimal : MonoBehaviour
     private const float FarmerRadius = 0.45f;
     private const float Arrived = 0.1f;
     private const float Blend = 0.2f;
+    private const float BabySize = 0.55f;
 
     //fired with the new state every time it changes
     public UnityEvent<AnimalState> stateChanged = new UnityEvent<AnimalState>();
@@ -39,11 +40,48 @@ public class FarmAnimal : MonoBehaviour
     private AnimalPen pen;
     private Vector3 target;
     private float timeLeft;
+    private float held;//the farmer is milking or shearing it
+    private FarmInventory.AnimalRecord record;
 
     public Species Kind { get { return species; } }
     public AnimalState State { get; private set; }
-    public float BodyRadius { get { return bodyRadius; } }
+    public float BodyRadius { get { return bodyRadius * transform.localScale.x; } }
     public AnimalPen Pen { get { return pen; } }
+    public AnimalData Data { get; private set; }
+    public bool IsAdult { get; private set; } = true;
+
+    //the day it was last milked, shorn or laid an egg (remembered by the Farm Fund)
+    public int ProducedDay
+    {
+        get { return record != null ? record.producedDay : FarmInventory.LongAgo; }
+        set
+        {
+            if (record != null)
+                record.producedDay = value;
+        }
+    }
+
+    //the herd tells the animal what kind it is and where the inventory remembers it
+    public void Join(AnimalData kind, FarmInventory.AnimalRecord remembered)
+    {
+        Data = kind;
+        record = remembered;
+        Grow();
+    }
+
+    //a baby is small until its kind's growing days have passed
+    public void Grow()
+    {
+        IsAdult = record == null || Data == null || AnimalHerd.Today() - record.bornDay >= Data.growDays;
+        transform.localScale = Vector3.one * (IsAdult ? 1f : BabySize);
+    }
+
+    //stand still for this long
+    public void Hold(float seconds)
+    {
+        held = seconds;
+        ChangeState(AnimalState.Idle);
+    }
 
     private void OnEnable()
     {
@@ -63,6 +101,11 @@ public class FarmAnimal : MonoBehaviour
     {
         if (pen == null)
             return;
+        if (held > 0f)
+        {
+            held -= Time.deltaTime;
+            return;
+        }
         timeLeft -= Time.deltaTime;
         if (State == AnimalState.Walking)
             Walk();

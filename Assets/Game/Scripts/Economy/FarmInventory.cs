@@ -123,8 +123,52 @@ public class FarmInventory : MonoBehaviour
     public List<SprinklerStock> chestSprinklers = new List<SprinklerStock>();
     public List<SprinklerSpot> placedSprinklers = new List<SprinklerSpot>();
 
+    //the animal pen: the herd (babies included), the food waiting in the trough, the eggs lying on the ground and the
+    //day each kind last had a baby. Kept here so The Farm finds its animals again after a trip (AnimalHerd).
+    [Serializable]
+    public class AnimalRecord
+    {
+        public AnimalData kind;
+        public int coat;
+        public int bornDay = LongAgo;
+        public int producedDay = LongAgo;//the day it was last milked or shorn
+    }
+    [Serializable]
+    public class BirthRecord
+    {
+        public AnimalData kind;
+        public int day;
+    }
+    public const int LongAgo = -1000;
+    public bool herdStarted = false;
+    public List<AnimalRecord> animals = new List<AnimalRecord>();
+    public List<CropStock> trough = new List<CropStock>();//only 'harvested' is used
+    public List<Vector3> eggs = new List<Vector3>();
+    public List<BirthRecord> births = new List<BirthRecord>();
     public bool bucket = false;//bought at the trader, milks the cows
     public bool shears = false;//bought at the trader, shears the sheep
+
+    public int GetTrough(PlantData food)
+    {
+        return food == null ? 0 : StockIn(trough, food).harvested;
+    }
+
+    //one or more harvested crops go from the bag into the trough; false (and no change) when the bag holds fewer
+    public bool TryFillTrough(PlantData food, int amount)
+    {
+        if (!TryRemoveHarvested(food, amount))
+            return false;
+        StockIn(trough, food).harvested += amount;
+        return true;
+    }
+
+    public bool TryEatFromTrough(PlantData food, int amount)
+    {
+        if (food == null || amount <= 0 || GetTrough(food) < amount)
+            return false;
+        StockIn(trough, food).harvested -= amount;
+        return true;
+    }
 
     //this event gets fired every time a seed, crop or upgrade count changes, so the GUI can update
     public UnityEvent inventoryChangedEvent = new UnityEvent();

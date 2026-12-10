@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2316405315124714907}
   - component: {fileID: 329930082048062223}
   - component: {fileID: 5885018971358883640}
+  - component: {fileID: 3019287271127526899}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Untagged
@@ -111,6 +112,32 @@ MonoBehaviour:
   stateChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3019287271127526899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8445962553738026151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43521bc5f5f949047bce7f14ba4772c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmGame::AnimalProduce
+  tool: 9
+  action: 11
+  reach: 0.7
+  fleece:
+  - {fileID: 2118882458336345927}
+  - {fileID: 2118882458533369377}
+  - {fileID: 2118882458913695697}
+  - {fileID: 2118882458234296567}
+  shornMeshes:
+  - {fileID: 4300000, guid: c321548237fe58b4e9f2bc56fe78ac63, type: 2}
+  - {fileID: 4300000, guid: 638dcc5f1b522b44483cb02128382fc3, type: 2}
+  - {fileID: 4300000, guid: 83803da0692d70046b7200193d999ebb, type: 2}
+  - {fileID: 4300000, guid: 6eed5167999fb3f46be2cfec89ed6450, type: 2}
+  shornMaterial: {fileID: 2100000, guid: eb0165c763b6b5547848da85bd130dd9, type: 2}
 --- !u!1001 &5121912937710931271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -221,6 +248,26 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}
+--- !u!137 &2118882458234296567 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6517686060428842416, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}
+  m_PrefabInstance: {fileID: 5121912937710931271}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2118882458336345927 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6517686060595376640, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}
+  m_PrefabInstance: {fileID: 5121912937710931271}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2118882458533369377 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6517686060658252646, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}
+  m_PrefabInstance: {fileID: 5121912937710931271}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2118882458913695697 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6517686061058468502, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}
+  m_PrefabInstance: {fileID: 5121912937710931271}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &2118882459578762966 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6517686061769116561, guid: f32fc89859f16ec49bc857008a5ed9c5, type: 3}

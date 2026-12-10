@@ -61,6 +61,7 @@ public static class AnimalPenBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
+        FarmAnimalsBuilder.Build();//the trough, the herd, milking and shearing sit on what was just built
     }
 
     //--- prefabs
