@@ -142,9 +142,46 @@ public static class AnimalPenBuilder
         data.FindProperty("walkSpeed").floatValue = speed;
         data.ApplyModifiedPropertiesWithoutUndo();
 
+        if (species == FarmAnimal.Species.Chicken)
+            ChickenCoats(root, model);
+
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "/" + name + ".prefab");
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    //the pack's AnimalCoat script writes a runtime material into the prefab asset when it loads during Play Mode,
+    //which leaves the chickens pink; this animal gets one material per coat and a CoatLook instead
+    private static void ChickenCoats(GameObject root, GameObject model)
+    {
+        if (PrefabUtility.IsPartOfPrefabInstance(model))
+            PrefabUtility.UnpackPrefabInstance(PrefabUtility.GetOutermostPrefabInstanceRoot(model), PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        Component pack = model.GetComponentsInChildren<MonoBehaviour>().First(c => c.GetType().Name == "AnimalCoat");
+        SerializedProperty textures = new SerializedObject(pack).FindProperty("coats");
+        var plain = AssetDatabase.LoadAssetAtPath<Material>("Assets/Backrock/FarmLife/Chicken/Materials/chicken_mat.mat");
+        var coats = new Material[textures.arraySize];
+        for (int i = 0; i < coats.Length; i++)
+        {
+            string path = ArtFolder + "/Chicken" + i + ".mat";
+            coats[i] = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (coats[i] == null)
+            {
+                coats[i] = new Material(plain);
+                coats[i].SetTexture("_BaseMap", (Texture)textures.GetArrayElementAtIndex(i).objectReferenceValue);
+                AssetDatabase.CreateAsset(coats[i], path);
+            }
+        }
+        Object.DestroyImmediate(pack);
+        Renderer body = model.GetComponentInChildren<Renderer>();
+        body.sharedMaterial = coats[0];
+
+        var look = new SerializedObject(root.AddComponent<CoatLook>());
+        look.FindProperty("body").objectReferenceValue = body;
+        SerializedProperty list = look.FindProperty("coats");
+        list.arraySize = coats.Length;
+        for (int i = 0; i < coats.Length; i++)
+            list.GetArrayElementAtIndex(i).objectReferenceValue = coats[i];
+        look.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static AnimationClip Clip(string fbx)
@@ -254,14 +291,13 @@ public static class AnimalPenBuilder
         animal.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
     }
 
-    //the chicken pack's coat component: which of its three breeds this one wears
+    //which of the three breeds this chicken is, shown in the editor too
     private static void Coat(Transform animal, int coat)
     {
-        Component breed = animal.GetComponentsInChildren<MonoBehaviour>().First(c => c.GetType().Name == "AnimalCoat");
-        var data = new SerializedObject(breed);
-        data.FindProperty("coat").intValue = coat;
-        data.ApplyModifiedPropertiesWithoutUndo();
-        PrefabUtility.RecordPrefabInstancePropertyModifications(breed);
+        var look = animal.GetComponent<CoatLook>();
+        look.Wear(coat);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(look);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(animal.GetComponentInChildren<Renderer>());
     }
 
     private static void EnsureFolder(string path)
