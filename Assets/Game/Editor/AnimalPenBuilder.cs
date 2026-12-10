@@ -45,6 +45,7 @@ public static class AnimalPenBuilder
         penData.ApplyModifiedPropertiesWithoutUndo();
 
         BuildFence(pen.transform);
+        Gate(pen.transform);
         PlaceProp(pen.transform, "coop", new Vector3(14f, 0f, -7.1f), -90f, new Vector3(1.8f, 1.2f, 1.4f));
         PlaceProp(pen.transform, "straw_01", new Vector3(7f, 0f, -7.2f), 25f, Vector3.zero);
 
@@ -227,7 +228,7 @@ public static class AnimalPenBuilder
                     item.position = new Vector3(move.Value.x, item.position.y, move.Value.z);
     }
 
-    //fence_02 is a 3 m rail running along its z axis. A 1.5 m gap in the north side, by the trader, is the way in.
+    //fence_02 is a 3 m rail running along its z axis. A 1.5 m gap in the north side, by the trader, holds the gate.
     private static void BuildFence(Transform pen)
     {
         float west = Center.x - Size.x * 0.5f, east = Center.x + Size.x * 0.5f;
@@ -257,6 +258,103 @@ public static class AnimalPenBuilder
         //the rail is 7 cm thin; the collider is thicker so the farmer cannot be pushed through
         var box = rail.AddComponent<BoxCollider>();
         box.size = new Vector3(0.2f, box.size.y, box.size.z);
+    }
+
+    //--- the gate
+
+    private const float GapWidth = 1.5f;
+    private const float LeafWidth = 0.69f;
+
+    //just the gate, on the pen that is already there
+    [MenuItem("Farm Game/Build Pen Gate")]
+    public static void BuildGate()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath);
+        GameObject pen = scene.GetRootGameObjects().First(g => g.name == PenName);
+        BoxCollider keepClear = Gate(pen.transform);
+
+        //added to what the animals already walk round
+        var data = new SerializedObject(pen.GetComponent<AnimalPen>());
+        SerializedProperty list = data.FindProperty("obstacles");
+        var obstacles = new List<Object>();
+        for (int i = 0; i < list.arraySize; i++)
+            if (list.GetArrayElementAtIndex(i).objectReferenceValue != null)
+                obstacles.Add(list.GetArrayElementAtIndex(i).objectReferenceValue);
+        obstacles.Add(keepClear);
+        list.arraySize = obstacles.Count;
+        for (int i = 0; i < obstacles.Count; i++)
+            list.GetArrayElementAtIndex(i).objectReferenceValue = obstacles[i];
+        data.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+    }
+
+    //two picket leaves between two posts in the gap by the trader, in the fence's own wood. Returns the doorway's
+    //trigger box: the animals keep out of it, so the leaves never swing through one.
+    private static BoxCollider Gate(Transform pen)
+    {
+        Transform old = pen.Find("Gate");
+        if (old != null)
+            Object.DestroyImmediate(old.gameObject);
+        var wood = AssetDatabase.LoadAssetAtPath<GameObject>(Props + "fence_02.prefab").GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        Mesh leaf = ToolShopBuilder.SaveMesh(LeafMesh(), "PenGateLeaf");
+        Mesh post = ToolShopBuilder.SaveMesh(PostMesh(), "PenGatePost");
+
+        var gate = new GameObject("Gate").transform;
+        gate.SetParent(pen, false);
+        gate.position = new Vector3(Center.x - Size.x * 0.5f + 1.5f + GapWidth * 0.5f, 0f, Center.z + Size.y * 0.5f);
+        float hinge = GapWidth * 0.5f - 0.05f;
+        Part(gate, "West Post", post, wood, new Vector3(-GapWidth * 0.5f, 0f, 0f), 0f);
+        Part(gate, "East Post", post, wood, new Vector3(GapWidth * 0.5f, 0f, 0f), 0f);
+        Transform west = Part(gate, "West Leaf", leaf, wood, new Vector3(-hinge, 0f, 0f), 0f);
+        Transform east = Part(gate, "East Leaf", leaf, wood, new Vector3(hinge, 0f, 0f), 180f);
+
+        var data = new SerializedObject(gate.gameObject.AddComponent<PenGate>());
+        data.FindProperty("westLeaf").objectReferenceValue = west;
+        data.FindProperty("eastLeaf").objectReferenceValue = east;
+        data.ApplyModifiedPropertiesWithoutUndo();
+
+        var keepClear = new GameObject("Keep Clear").AddComponent<BoxCollider>();
+        keepClear.transform.SetParent(gate, false);
+        keepClear.isTrigger = true;
+        keepClear.center = new Vector3(0f, 0.5f, -0.45f);
+        keepClear.size = new Vector3(GapWidth, 1f, 0.9f);
+        return keepClear;
+    }
+
+    private static Transform Part(Transform parent, string name, Mesh mesh, Material material, Vector3 position, float yaw)
+    {
+        var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = position;
+        part.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        part.GetComponent<MeshFilter>().sharedMesh = mesh;
+        part.GetComponent<MeshRenderer>().sharedMaterial = material;
+        return part.transform;
+    }
+
+    //hinged at x = 0 and reaching along +x: two stiles, two rails and three pickets
+    private static Mesh LeafMesh()
+    {
+        var mb = new ToolShopBuilder.MeshBuilder();
+        foreach (float x in new[] { 0.035f, LeafWidth - 0.035f })
+            FarmAnimalsBuilder.Box(mb, new Vector3(x, 0.5f, 0f), new Vector3(0.07f, 0.86f, 0.06f), Vector2.zero);
+        foreach (float y in new[] { 0.28f, 0.74f })
+            FarmAnimalsBuilder.Box(mb, new Vector3(LeafWidth * 0.5f, y, 0f), new Vector3(LeafWidth - 0.1f, 0.08f, 0.04f), Vector2.zero);
+        for (int i = 1; i <= 3; i++)
+            FarmAnimalsBuilder.Box(mb, new Vector3(LeafWidth * i / 4f, 0.5f, 0f), new Vector3(0.065f, 0.76f, 0.025f), Vector2.zero);
+        return mb.ToMesh("PenGateLeaf");
+    }
+
+    //a little taller than the fence, with a cap
+    private static Mesh PostMesh()
+    {
+        var mb = new ToolShopBuilder.MeshBuilder();
+        FarmAnimalsBuilder.Box(mb, new Vector3(0f, 0.57f, 0f), new Vector3(0.11f, 1.14f, 0.11f), Vector2.zero);
+        FarmAnimalsBuilder.Box(mb, new Vector3(0f, 1.17f, 0f), new Vector3(0.15f, 0.06f, 0.15f), Vector2.zero);
+        return mb.ToMesh("PenGatePost");
     }
 
     private static void PlaceProp(Transform parent, string name, Vector3 position, float yaw, Vector3 solid)

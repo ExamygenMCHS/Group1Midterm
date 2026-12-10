@@ -136,7 +136,7 @@ public static class FarmAnimalsBuilder
         return mb.ToMesh(name);
     }
 
-    private static void Box(MeshBuilder mb, Vector3 centre, Vector3 size, Vector2 colour)
+    internal static void Box(MeshBuilder mb, Vector3 centre, Vector3 size, Vector2 colour)
     {
         Vector3 h = size * 0.5f;
         Vector3[] Face(float y)
@@ -435,6 +435,9 @@ public static class FarmAnimalsBuilder
         var obstacles = new List<Object> { solid };
         if (coop != null)
             obstacles.Add(coop.GetComponent<BoxCollider>());
+        Transform doorway = pen.transform.Find("Gate/Keep Clear");
+        if (doorway != null)
+            obstacles.Add(doorway.GetComponent<BoxCollider>());
         SetArray(penData.FindProperty("obstacles"), obstacles.ToArray());
         penData.ApplyModifiedPropertiesWithoutUndo();
 
