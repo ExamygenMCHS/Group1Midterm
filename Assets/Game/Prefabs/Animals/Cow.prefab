@@ -127,9 +127,8 @@ MonoBehaviour:
   tool: 8
   action: 10
   reach: 0.7
-  fleece: []
-  shornMeshes: []
-  shornMaterial: {fileID: 0}
+  woolly: []
+  shorn: []
 --- !u!1001 &3160801449112954478
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 //milking a cow and shearing a sheep: E next to the animal with the bucket or the shears in the hand. The animal
 //stands still while the farmer works; the milk or wool goes into the bag when the action's hit moment arrives.
-//A shorn sheep wears the shorn meshes until its wool is back.
+//A shorn sheep shows its shorn parts instead until its wool is back.
 [RequireComponent(typeof(FarmAnimal))]
 public class AnimalProduce : WorldInteractable
 {
@@ -11,14 +11,11 @@ public class AnimalProduce : WorldInteractable
     [Tooltip("How far past the animal's body the farmer can still reach it")]
     [SerializeField, Min(0f)] private float reach = 0.7f;
 
-    [Header("Fleece (sheep only): the wool pieces, and what each looks like when shorn")]
-    [SerializeField] private SkinnedMeshRenderer[] fleece = new SkinnedMeshRenderer[0];
-    [SerializeField] private Mesh[] shornMeshes = new Mesh[0];
-    [SerializeField] private Material shornMaterial;
+    [Header("Fleece (sheep only): what shows with wool on, and what shows shorn")]
+    [SerializeField] private Renderer[] woolly = new Renderer[0];
+    [SerializeField] private Renderer[] shorn = new Renderer[0];
 
     private FarmAnimal animal;
-    private Mesh[] woolMeshes;
-    private Material woolMaterial;
 
     public ToolManager.ToolType Tool { get { return tool; } }
     public bool IsShorn { get; private set; }
@@ -26,11 +23,6 @@ public class AnimalProduce : WorldInteractable
     private void Awake()
     {
         animal = GetComponent<FarmAnimal>();
-        woolMeshes = new Mesh[fleece.Length];
-        for (int i = 0; i < fleece.Length; i++)
-            woolMeshes[i] = fleece[i] != null ? fleece[i].sharedMesh : null;
-        if (fleece.Length > 0 && fleece[0] != null)
-            woolMaterial = fleece[0].sharedMaterial;
     }
 
     private void Start()
@@ -49,18 +41,14 @@ public class AnimalProduce : WorldInteractable
     {
         if (animal == null || animal.Data == null)
             return;
-        bool shorn = fleece.Length > 0 && animal.IsAdult && !IsReady();
-        if (shorn == IsShorn)
+        bool bare = woolly.Length > 0 && animal.IsAdult && !IsReady();
+        if (bare == IsShorn)
             return;
-        IsShorn = shorn;
-        for (int i = 0; i < fleece.Length && i < shornMeshes.Length; i++)
-        {
-            if (fleece[i] == null)
-                continue;
-            fleece[i].sharedMesh = shorn ? shornMeshes[i] : woolMeshes[i];
-            if (shornMaterial != null)
-                fleece[i].sharedMaterial = shorn ? shornMaterial : woolMaterial;
-        }
+        IsShorn = bare;
+        foreach (Renderer part in woolly)
+            part.enabled = !bare;
+        foreach (Renderer part in shorn)
+            part.enabled = bare;
     }
 
     public override float DistanceOutsideReach(Vector3 playerPosition)

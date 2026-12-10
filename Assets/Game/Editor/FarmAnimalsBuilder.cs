@@ -304,49 +304,191 @@ public static class FarmAnimalsBuilder
         }
     }
 
-    //the wool pieces of the sheep model, each with a thinner copy of its mesh to wear when shorn
+    //what the sheep wears woolly and, hidden until it is shorn, what it wears then: a thinner neck (19), and one
+    //thinner body in place of its three body pieces (rump 8, belly 23, chest 22)
     private static void Fleece(GameObject sheep, SerializedObject so)
     {
+        foreach (Transform made in sheep.GetComponentsInChildren<Transform>(true).Where(x => x.name.StartsWith("Shorn ")).ToArray())
+            Object.DestroyImmediate(made.gameObject);
         SkinnedMeshRenderer[] parts = sheep.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-        SerializedProperty fleece = so.FindProperty("fleece"), shorn = so.FindProperty("shornMeshes");
-        fleece.arraySize = shorn.arraySize = FleecePieces.Length;
-        for (int i = 0; i < FleecePieces.Length; i++)
-        {
-            SkinnedMeshRenderer part = parts.First(p => p.name == "SheepWhite" + FleecePieces[i]);
-            fleece.GetArrayElementAtIndex(i).objectReferenceValue = part;
-            shorn.GetArrayElementAtIndex(i).objectReferenceValue = Thinner(part.sharedMesh, "SheepShorn" + FleecePieces[i], FleecePieces[i] == 19);
-        }
+        SkinnedMeshRenderer Part(int number) => parts.First(p => p.name == "SheepWhite" + number);
+        SkinnedMeshRenderer neck = Part(19);
+        SkinnedMeshRenderer[] body = { Part(8), Part(23), Part(22) };
+
         string materialPath = ArtFolder + "/SheepShorn.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
         if (material == null)
         {
             //the pinkish skin under the wool
-            material = new Material(parts[0].sharedMaterial);
+            material = new Material(neck.sharedMaterial);
             material.SetColor("_BaseColor", new Color(1f, 0.82f, 0.74f));
             AssetDatabase.CreateAsset(material, materialPath);
         }
-        so.FindProperty("shornMaterial").objectReferenceValue = material;
+
+        Mesh neckMesh = Object.Instantiate(neck.sharedMesh);
+        Shrink(neckMesh, neck.sharedMesh.bounds.center, new Vector3(0.7f, 0.9f, 0.85f));
+        Transform[] neckBones = NeckFoot(neckMesh, neck, body);
+        SkinnedMeshRenderer shornNeck = ShornPart("Shorn Neck", neck, SaveShorn(neckMesh, "SheepShorn19"), neckBones, material);
+        Mesh bodyMesh = ShornBody(body, out Transform[] bones);
+        SkinnedMeshRenderer shornBody = ShornPart("Shorn Body", body[1], SaveShorn(bodyMesh, "SheepShornBody"), bones, material);
+
+        SetArray(so.FindProperty("woolly"), new Object[] { body[0], body[1], body[2], neck });
+        SetArray(so.FindProperty("shorn"), new Object[] { shornBody, shornNeck });
     }
 
-    private static Mesh Thinner(Mesh wool, string name, bool neck)
+    //the foot of the shorn neck belongs to the chest: it sinks as far as the back behind it did and follows the chest's
+    //bone, so no gap opens when the head goes down to graze. Returns the bones the neck needs for that
+    private static Transform[] NeckFoot(Mesh thinned, SkinnedMeshRenderer neck, SkinnedMeshRenderer[] body)
     {
-        Mesh copy = Object.Instantiate(wool);
-        copy.name = name;
-        Vector3 centre = wool.bounds.center;
-        Vector3 scale = neck ? new Vector3(0.7f, 0.9f, 0.85f) : new Vector3(0.8f, 0.8f, 1.03f);
-        copy.vertices = wool.vertices.Select(v => centre + Vector3.Scale(v - centre, scale)).ToArray();
-        copy.normals = wool.normals.Select(n => new Vector3(n.x / scale.x, n.y / scale.y, n.z / scale.z).normalized).ToArray();
-        copy.RecalculateBounds();
+        Mesh chest = body[2].sharedMesh;
+        int chestBone = chest.boneWeights[0].boneIndex0;
+        List<Transform> bones = neck.bones.Append(body[2].bones[chestBone]).ToList();
+        thinned.bindposes = thinned.bindposes.Append(chest.bindposes[chestBone]).ToArray();
+
+        Vector3[] wool = neck.sharedMesh.vertices, thin = thinned.vertices;
+        BoneWeight[] weights = thinned.boneWeights;
+        float spine = body[1].sharedMesh.bounds.center.y;
+        for (int i = 0; i < thin.Length; i++)
+        {
+            if (wool[i].y + wool[i].z >= 1.43f)//only the lower rear end of the neck
+                continue;
+            thin[i] = new Vector3(thin[i].x, spine + (wool[i].y - spine) * 0.74f, wool[i].z - 0.03f);
+            weights[i] = new BoneWeight { boneIndex0 = bones.Count - 1, weight0 = 1f };
+        }
+        thinned.vertices = thin;
+        thinned.boneWeights = weights;
+        thinned.RecalculateNormals();
+        thinned.RecalculateBounds();
+        return bones.ToArray();
+    }
+
+    //the three body pieces as one shrunk mesh. Each piece follows its own spine bone, so as separate meshes they part
+    //a hair when the sheep moves; where two meet, their rings become the same points following both bones by half
+    private static Mesh ShornBody(SkinnedMeshRenderer[] pieces, out Transform[] bones)
+    {
+        var boneList = new List<Transform>();
+        var binds = new List<Matrix4x4>();
+        var vertices = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var weights = new List<BoneWeight>();
+        var pieceOf = new List<int>();
+        var triangles = new List<int>();
+        for (int p = 0; p < pieces.Length; p++)
+        {
+            Mesh mesh = pieces[p].sharedMesh;
+            var map = new int[pieces[p].bones.Length];
+            for (int b = 0; b < map.Length; b++)
+            {
+                map[b] = boneList.IndexOf(pieces[p].bones[b]);
+                if (map[b] >= 0)
+                    continue;
+                map[b] = boneList.Count;
+                boneList.Add(pieces[p].bones[b]);
+                binds.Add(mesh.bindposes[b]);
+            }
+            int first = vertices.Count;
+            vertices.AddRange(mesh.vertices);
+            normals.AddRange(mesh.normals);
+            uvs.AddRange(mesh.uv);
+            foreach (BoneWeight weight in mesh.boneWeights)
+            {
+                BoneWeight w = weight;
+                w.boneIndex0 = map[w.boneIndex0];
+                w.boneIndex1 = map[w.boneIndex1];
+                w.boneIndex2 = map[w.boneIndex2];
+                w.boneIndex3 = map[w.boneIndex3];
+                weights.Add(w);
+                pieceOf.Add(p);
+            }
+            triangles.AddRange(mesh.triangles.Select(i => i + first));
+        }
+
+        var joint = new bool[vertices.Count];
+        for (int i = 0; i < vertices.Count; i++)
+        {
+            if (joint[i])
+                continue;
+            int[] near = Enumerable.Range(0, vertices.Count).Where(j => Vector3.Distance(vertices[i], vertices[j]) < 0.02f).ToArray();
+            int[] ofPiece = near.GroupBy(j => pieceOf[j]).Select(g => g.First()).ToArray();
+            if (ofPiece.Length < 2)
+                continue;
+            Vector3 middle = near.Aggregate(Vector3.zero, (sum, j) => sum + vertices[j]) / near.Length;
+            var both = new BoneWeight
+            {
+                boneIndex0 = weights[ofPiece[0]].boneIndex0, weight0 = 0.5f,
+                boneIndex1 = weights[ofPiece[1]].boneIndex0, weight1 = 0.5f,
+            };
+            foreach (int j in near)
+            {
+                vertices[j] = middle;
+                weights[j] = both;
+                joint[j] = true;
+            }
+        }
+        //the end caps inside the joins would only flicker there
+        var kept = new List<int>();
+        for (int i = 0; i < triangles.Count; i += 3)
+        {
+            int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+            bool cap = joint[a] && joint[b] && joint[c]
+                && Mathf.Abs(vertices[a].z - vertices[b].z) < 0.05f && Mathf.Abs(vertices[a].z - vertices[c].z) < 0.05f;
+            if (!cap)
+                kept.AddRange(new[] { a, b, c });
+        }
+
+        var made = new Mesh();
+        made.SetVertices(vertices);
+        made.SetNormals(normals);
+        made.SetUVs(0, uvs);
+        made.SetTriangles(kept, 0);
+        made.boneWeights = weights.ToArray();
+        made.bindposes = binds.ToArray();
+        //round one line along the spine, so the rings stay where they were against each other
+        Shrink(made, pieces[1].sharedMesh.bounds.center, new Vector3(0.8f, 0.8f, 1f));
+        bones = boneList.ToArray();
+        return made;
+    }
+
+    private static void Shrink(Mesh mesh, Vector3 centre, Vector3 scale)
+    {
+        mesh.vertices = mesh.vertices.Select(v => centre + Vector3.Scale(v - centre, scale)).ToArray();
+        mesh.normals = mesh.normals.Select(n => new Vector3(n.x / scale.x, n.y / scale.y, n.z / scale.z).normalized).ToArray();
+        mesh.RecalculateBounds();
+    }
+
+    private static Mesh SaveShorn(Mesh mesh, string name)
+    {
+        mesh.name = name;
         string path = MeshFolder + "/" + name + ".asset";
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if (existing == null)
         {
-            AssetDatabase.CreateAsset(copy, path);
-            return Readable(copy);
+            AssetDatabase.CreateAsset(mesh, path);
+            return Readable(mesh);
         }
-        EditorUtility.CopySerialized(copy, existing);
-        Object.DestroyImmediate(copy);
+        EditorUtility.CopySerialized(mesh, existing);
+        Object.DestroyImmediate(mesh);
         return Readable(existing);
+    }
+
+    //a hidden renderer beside a wool piece, moved by the same skeleton
+    private static SkinnedMeshRenderer ShornPart(string name, SkinnedMeshRenderer wool, Mesh mesh, Transform[] bones, Material material)
+    {
+        var made = new GameObject(name).AddComponent<SkinnedMeshRenderer>();
+        made.transform.SetParent(wool.transform.parent, false);
+        made.transform.localPosition = wool.transform.localPosition;
+        made.transform.localRotation = wool.transform.localRotation;
+        made.transform.localScale = wool.transform.localScale;
+        made.sharedMesh = mesh;
+        made.bones = bones;
+        made.rootBone = wool.rootBone;
+        Bounds bounds = wool.localBounds;
+        bounds.Expand(bounds.size.magnitude);//room for the other pieces
+        made.localBounds = bounds;
+        made.sharedMaterial = material;
+        made.enabled = false;
+        return made;
     }
 
     //the model's meshes have Read/Write off and a copy keeps that; every generated mesh in the project is readable

@@ -106,18 +106,19 @@ public class AnimalCareTests : MidtermTestBase
         FarmAnimal sheep = First(FarmAnimal.Species.Sheep);
         AnimalProduce fleece = sheep.GetComponent<AnimalProduce>();
         var wool = sheep.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.name == "SheepWhite23");
-        Mesh woolly = wool.sharedMesh;
+        var skin = sheep.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.name == "Shorn Body");
+        Assert.IsTrue(wool.enabled && !skin.enabled, "woolly to begin with");
 
         yield return Take(sheep, ToolManager.ToolType.Shears);
         Assert.AreEqual(1, FarmItems().GetResource(Product(FarmAnimal.Species.Sheep)));
         Assert.IsTrue(fleece.IsShorn);
-        Assert.AreNotSame(woolly, wool.sharedMesh, "the shorn mesh is on");
+        Assert.IsTrue(skin.enabled && !wool.enabled, "the shorn body shows instead of the wool");
 
         AdvanceDays(2);
         Assert.IsTrue(fleece.IsShorn, "still growing back");
         AdvanceDays(1);
         Assert.IsFalse(fleece.IsShorn);
-        Assert.AreSame(woolly, wool.sharedMesh);
+        Assert.IsTrue(wool.enabled && !skin.enabled, "the wool is back");
         Assert.IsTrue(fleece.CanInteract(Farmer()));
     }
 
