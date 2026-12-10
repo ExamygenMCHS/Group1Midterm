@@ -19,7 +19,9 @@ public class StoreItemRow : MonoBehaviour
         BuyAxe,//one-time tool, equipped from the hotbar
         SellResource,//wood or stone from the bag (new kinds go at the end: the prefab stores the kind as a number)
         BuyWell,//one-time upgrade: the well by the cabin
-        BuySprinkler//sprinklers, any number; locked until the well stands
+        BuySprinkler,//sprinklers, any number; locked until the well stands
+        BuyBucket,//one-time tool: milks the cows
+        BuyShears//one-time tool: shears the sheep
     }
     [SerializeField]
     private RowKind kind = RowKind.BuySeeds;
@@ -49,6 +51,10 @@ public class StoreItemRow : MonoBehaviour
     private int pickaxePrice = 50;
     [SerializeField]
     private int axePrice = 50;
+    [SerializeField]
+    private int bucketPrice = 50;
+    [SerializeField]
+    private int shearsPrice = 50;
     [SerializeField]
     private EnergySettings settings;//for the speed boots' speed bonus shown in the row
     [SerializeField]
@@ -131,6 +137,8 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.SellFish: return fish != null ? fish.pricePerPound : 0;
             case RowKind.BuyPickaxe: return pickaxePrice;
             case RowKind.BuyAxe: return axePrice;
+            case RowKind.BuyBucket: return bucketPrice;
+            case RowKind.BuyShears: return shearsPrice;
             case RowKind.SellResource: return resource != null ? resource.sellPrice : 0;
             case RowKind.BuySprinkler: return sprinkler != null ? sprinkler.price : 0;
         }
@@ -197,6 +205,12 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyAxe:
                 store.BuyAxe(axePrice);
                 break;
+            case RowKind.BuyBucket:
+                store.BuyBucket(bucketPrice);
+                break;
+            case RowKind.BuyShears:
+                store.BuyShears(shearsPrice);
+                break;
             case RowKind.SellResource:
                 store.SellResource(resource, quantity);
                 break;
@@ -222,6 +236,8 @@ public class StoreItemRow : MonoBehaviour
             case RowKind.BuyWell:
             case RowKind.BuyPickaxe:
             case RowKind.BuyAxe:
+            case RowKind.BuyBucket:
+            case RowKind.BuyShears:
                 return 1;
         }
         return 99;
@@ -237,6 +253,7 @@ public class StoreItemRow : MonoBehaviour
         int fund = FarmFund.Instance != null ? FarmFund.Instance.fund : 0;
 
         bool oneOfAKind = kind == RowKind.BuySpeedBoots || kind == RowKind.BuyBag || kind == RowKind.BuyPickaxe || kind == RowKind.BuyAxe || kind == RowKind.BuyFieldDeed
+            || kind == RowKind.BuyBucket || kind == RowKind.BuyShears
             || kind == RowKind.BuyWell;
         if (kind == RowKind.SellFish)
             priceLabel.text = "$ " + GetUnitPrice() + " / lb";
@@ -290,11 +307,12 @@ public class StoreItemRow : MonoBehaviour
                 break;
             case RowKind.BuyPickaxe:
             case RowKind.BuyAxe:
-                bool pickaxe = kind == RowKind.BuyPickaxe;
-                ToolManager.ToolType toolType = pickaxe ? ToolManager.ToolType.Pickaxe : ToolManager.ToolType.Axe;
+            case RowKind.BuyBucket:
+            case RowKind.BuyShears:
+                ToolManager.ToolType toolType = ToolSold(kind);
                 bool hasTool = inventory != null && inventory.OwnsTool(toolType);
                 bool inChest = hasTool && inventory.IsToolInChest(toolType);
-                ownedLabel.text = inChest ? "Owned: in your chest" : hasTool ? "Owned: select it in the hotbar" : (pickaxe ? "A sturdy iron pickaxe" : "A sharp woodcutter's axe");
+                ownedLabel.text = inChest ? "Owned: in your chest" : hasTool ? "Owned: select it in the hotbar" : ToolPitch(toolType);
                 if (actionLabel != null)
                     actionLabel.text = hasTool ? "Owned" : "Buy";
                 canDo = !hasTool && fund >= GetUnitPrice();
@@ -343,6 +361,28 @@ public class StoreItemRow : MonoBehaviour
             plusButton.interactable = quantity < MaxQuantity();
         if (kind == RowKind.BuySprinkler)
             ShowLock(IsLocked());
+    }
+
+    private static ToolManager.ToolType ToolSold(RowKind kind)
+    {
+        switch (kind)
+        {
+            case RowKind.BuyAxe: return ToolManager.ToolType.Axe;
+            case RowKind.BuyBucket: return ToolManager.ToolType.Bucket;
+            case RowKind.BuyShears: return ToolManager.ToolType.Shears;
+        }
+        return ToolManager.ToolType.Pickaxe;
+    }
+
+    private static string ToolPitch(ToolManager.ToolType tool)
+    {
+        switch (tool)
+        {
+            case ToolManager.ToolType.Axe: return "A sharp woodcutter's axe";
+            case ToolManager.ToolType.Bucket: return "Milk your cows once a day";
+            case ToolManager.ToolType.Shears: return "Shear wool from your sheep";
+        }
+        return "A sturdy iron pickaxe";
     }
 
     //greys the row out, shows the lock and turns the buttons off (only sprinkler rows lock)

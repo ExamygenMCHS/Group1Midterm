@@ -123,6 +123,9 @@ public class FarmInventory : MonoBehaviour
     public List<SprinklerStock> chestSprinklers = new List<SprinklerStock>();
     public List<SprinklerSpot> placedSprinklers = new List<SprinklerSpot>();
 
+    public bool bucket = false;//bought at the trader, milks the cows
+    public bool shears = false;//bought at the trader, shears the sheep
+
     //this event gets fired every time a seed, crop or upgrade count changes, so the GUI can update
     public UnityEvent inventoryChangedEvent = new UnityEvent();
     //this event gets fired every time something goes into or comes out of the chest
@@ -728,6 +731,8 @@ public class FarmInventory : MonoBehaviour
             case ToolManager.ToolType.FishingRod: return fishingRod;
             case ToolManager.ToolType.Pickaxe: return pickaxe;
             case ToolManager.ToolType.Axe: return axe;
+            case ToolManager.ToolType.Bucket: return bucket;
+            case ToolManager.ToolType.Shears: return shears;
         }
         return false;//seeds are counted per crop, empty hands are not an item
     }
@@ -751,6 +756,8 @@ public class FarmInventory : MonoBehaviour
             case ToolManager.ToolType.FishingRod: fishingRod = inBag; return true;
             case ToolManager.ToolType.Pickaxe: pickaxe = inBag; return true;
             case ToolManager.ToolType.Axe: axe = inBag; return true;
+            case ToolManager.ToolType.Bucket: bucket = inBag; return true;
+            case ToolManager.ToolType.Shears: shears = inBag; return true;
         }
         return false;
     }

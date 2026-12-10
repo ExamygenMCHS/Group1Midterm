@@ -10,7 +10,7 @@ public class PlayerStateControl : MonoBehaviour
 {
     public enum PlayerState //used for the switch states
     {
-        Idle, Walking, Tilling, Watering, Planting, Harvesting, Resting, Fishing, Mining, Chopping
+        Idle, Walking, Tilling, Watering, Planting, Harvesting, Resting, Fishing, Mining, Chopping, Milking, Shearing
     }
     public PlayerState playerState = PlayerState.Idle;
 
@@ -49,6 +49,14 @@ public class PlayerStateControl : MonoBehaviour
     private float choppingSeconds = 0.65f;
     [SerializeField, Range(0f, 1f)]
     private float choppingHitAt = 0.5f;//the axe bites into the trunk
+    [SerializeField]
+    private float milkingSeconds = 1.4f;
+    [SerializeField, Range(0f, 1f)]
+    private float milkingHitAt = 0.85f;//the bucket is full
+    [SerializeField]
+    private float shearingSeconds = 1.2f;
+    [SerializeField, Range(0f, 1f)]
+    private float shearingHitAt = 0.7f;//the fleece comes off
 
     private float actionTime = 0f;
     private float actionSeconds = 0f;
@@ -89,6 +97,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Planting:
             case PlayerState.Mining:
             case PlayerState.Chopping:
+            case PlayerState.Milking:
+            case PlayerState.Shearing:
             case PlayerState.Harvesting://an action plays to its end, then the player is free again: action -> Idle
                 actionTime += Time.deltaTime;
                 if (!hitDone && actionTime >= hitTime)
@@ -201,7 +211,8 @@ public class PlayerStateControl : MonoBehaviour
     public static bool IsAction(PlayerState state)
     {
         return state == PlayerState.Tilling || state == PlayerState.Watering || state == PlayerState.Planting || state == PlayerState.Harvesting
-            || state == PlayerState.Mining || state == PlayerState.Chopping;
+            || state == PlayerState.Mining || state == PlayerState.Chopping
+            || state == PlayerState.Milking || state == PlayerState.Shearing;
     }
 
     public PlayerState GetPlayerState()
@@ -232,6 +243,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Harvesting: return harvestingSeconds;
             case PlayerState.Mining: return miningSeconds;
             case PlayerState.Chopping: return choppingSeconds;
+            case PlayerState.Milking: return milkingSeconds;
+            case PlayerState.Shearing: return shearingSeconds;
         }
         return 0f;
     }
@@ -246,6 +259,8 @@ public class PlayerStateControl : MonoBehaviour
             case PlayerState.Harvesting: return harvestingHitAt;
             case PlayerState.Mining: return miningHitAt;
             case PlayerState.Chopping: return choppingHitAt;
+            case PlayerState.Milking: return milkingHitAt;
+            case PlayerState.Shearing: return shearingHitAt;
         }
         return 0f;
     }

@@ -35,7 +35,8 @@ public class ChestPanel : MonoBehaviour
     private static readonly ToolManager.ToolType[] ToolOrder =
     {
         ToolManager.ToolType.Hoe, ToolManager.ToolType.WateringCan, ToolManager.ToolType.Sickle,
-        ToolManager.ToolType.FishingRod, ToolManager.ToolType.Pickaxe, ToolManager.ToolType.Axe
+        ToolManager.ToolType.FishingRod, ToolManager.ToolType.Pickaxe, ToolManager.ToolType.Axe,
+        ToolManager.ToolType.Bucket, ToolManager.ToolType.Shears
     };
 
     private static readonly Color Wood = new Color(0.34f, 0.25f, 0.13f, 1f);

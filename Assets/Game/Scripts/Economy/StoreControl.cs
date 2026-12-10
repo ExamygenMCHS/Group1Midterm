@@ -242,6 +242,16 @@ public class StoreControl : MonoBehaviour
         return BuyTool(ToolManager.ToolType.Axe, price, "You already own the axe.", "Axe bought! Select it in the hotbar to equip it.");
     }
 
+    public bool BuyBucket(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Bucket, price, "You already own the bucket.", "Bucket bought! Hold it next to a cow to milk her.");
+    }
+
+    public bool BuyShears(int price)
+    {
+        return BuyTool(ToolManager.ToolType.Shears, price, "You already own the shears.", "Shears bought! Hold them next to a sheep to shear it.");
+    }
+
     private bool BuyTool(ToolManager.ToolType tool, int price, string owned, string bought)
     {
         if (inventory == null)

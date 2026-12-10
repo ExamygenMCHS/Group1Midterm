@@ -121,7 +121,11 @@ public class Hotbar : MonoBehaviour
         if (Owns(ToolManager.ToolType.Pickaxe) && next < SlotCount)
             slots[next++].tool = ToolManager.ToolType.Pickaxe;
         if (Owns(ToolManager.ToolType.Axe) && next < SlotCount)
-            slots[next].tool = ToolManager.ToolType.Axe;
+            slots[next++].tool = ToolManager.ToolType.Axe;
+        if (Owns(ToolManager.ToolType.Bucket) && next < SlotCount)
+            slots[next++].tool = ToolManager.ToolType.Bucket;
+        if (Owns(ToolManager.ToolType.Shears) && next < SlotCount)
+            slots[next].tool = ToolManager.ToolType.Shears;
         hotbarChangedEvent.Invoke();
         AnnounceIfHeldItemChanged();
     }
@@ -278,6 +282,8 @@ public class Hotbar : MonoBehaviour
             case ToolManager.ToolType.FishingRod: return "fishing rod";
             case ToolManager.ToolType.Pickaxe: return "pickaxe";
             case ToolManager.ToolType.Axe: return "axe";
+            case ToolManager.ToolType.Bucket: return "bucket";
+            case ToolManager.ToolType.Shears: return "shears";
             case ToolManager.ToolType.SeedBag: return crop != null ? crop.cropName.ToLower() + " seeds" : "seeds";
         }
         return "empty hand";

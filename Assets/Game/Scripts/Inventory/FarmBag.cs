@@ -43,6 +43,10 @@ public class FarmBag : MonoBehaviour
     private InventoryItemData pickaxeItem;
     [SerializeField]
     private InventoryItemData axeItem;
+    [SerializeField]
+    private InventoryItemData bucketItem;
+    [SerializeField]
+    private InventoryItemData shearsItem;
     [Tooltip("The coins of the Farm Fund (stackable, Max Stack 1000)")]
     [SerializeField]
     private InventoryItemData coinItem;
@@ -196,6 +200,8 @@ public class FarmBag : MonoBehaviour
             SyncItem(fishingRodItem, inventory.fishingRod ? 1 : 0);
             SyncItem(pickaxeItem, inventory.pickaxe ? 1 : 0);
             SyncItem(axeItem, inventory.axe ? 1 : 0);
+            SyncItem(bucketItem, inventory.bucket ? 1 : 0);
+            SyncItem(shearsItem, inventory.shears ? 1 : 0);
             //the bait in the bag (the bait loaded into the rod is not a bag item): worms as one stack, every lure an item
             //of its own. A lure only leaves the bag through TryLoadBait, which removes that very item first, so the
             //lures keep the order of the inventory's list of durabilities
@@ -308,6 +314,10 @@ public class FarmBag : MonoBehaviour
             slot.tool = ToolManager.ToolType.Pickaxe;
         else if (data == axeItem)
             slot.tool = ToolManager.ToolType.Axe;
+        else if (data == bucketItem)
+            slot.tool = ToolManager.ToolType.Bucket;
+        else if (data == shearsItem)
+            slot.tool = ToolManager.ToolType.Shears;
         else
             foreach (PlantData crop in AllCrops())
                 if (crop.seedItem == data)
@@ -539,6 +549,8 @@ public class FarmBag : MonoBehaviour
             case ToolManager.ToolType.FishingRod: return fishingRodItem;
             case ToolManager.ToolType.Pickaxe: return pickaxeItem;
             case ToolManager.ToolType.Axe: return axeItem;
+            case ToolManager.ToolType.Bucket: return bucketItem;
+            case ToolManager.ToolType.Shears: return shearsItem;
         }
         return null;
     }

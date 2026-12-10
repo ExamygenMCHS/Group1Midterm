@@ -5569,6 +5569,8 @@ MonoBehaviour:
   fishingRodItem: {fileID: 11400000, guid: 99ae4ba24d0e9604e8a1d75f3145b852, type: 2}
   pickaxeItem: {fileID: 11400000, guid: 12e39de0b0ba44045b0b477a2348eb30, type: 2}
   axeItem: {fileID: 11400000, guid: a82ac8df26bd5224fb9ff8ac87dbda81, type: 2}
+  bucketItem: {fileID: 11400000, guid: 9173214894ddf504c9b32c5ee99409d0, type: 2}
+  shearsItem: {fileID: 11400000, guid: 66870ccb2e7b14f4e8a64f8bdbcb5ef3, type: 2}
   coinItem: {fileID: 11400000, guid: abafbf1e50fc146a098f93af7336fe9a, type: 2}
   crops:
   - {fileID: 11400000, guid: 5b37a65433264874388f6fd4c077e82d, type: 2}

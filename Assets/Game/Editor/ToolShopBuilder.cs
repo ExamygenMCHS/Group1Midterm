@@ -12,9 +12,9 @@ using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-//the two tools the trader sells, the pickaxe and the axe: their low-poly meshes (in the style of the hoe and the sickle,
+//the tools the trader sells (pickaxe, axe, bucket, shears): their low-poly meshes (in the style of the hoe and the sickle,
 //coloured through LowPoly.mat's palette), the held-tool prefabs, the item icons (rendered from the meshes), the bag items,
-//the shop rows, the farmer's Swing and Chop clips in the Interact sub-state machine, and the scene and prefab wiring.
+//the shop rows, the farmer's action clips in the Interact sub-state machine, and the scene and prefab wiring.
 //Running it again updates everything in place (same GUIDs, nothing added twice).
 public static class ToolShopBuilder
 {
@@ -45,6 +45,11 @@ public static class ToolShopBuilder
         public string clip, state;//the farmer's action clip and its state in the Interact sub-state machine
         public PlayerStateControl.PlayerState action;
         public Func<float, Dictionary<string, Vector3>> pose;
+        public string priceField;//StoreItemRow's field
+        public bool onShoulder = true;//carried like the hoe; otherwise it hangs from the hand
+        public bool hangsUpright;//the bucket stays level whatever the arm does
+        public Vector3 iconTurn = new Vector3(0f, 118f, -42f);
+        public Vector3 iconStretch = new Vector3(2.1f, 0.85f, 1.35f);//chunkier, like the painted icons' thick handles
     }
 
     private static readonly Tool Pickaxe = new Tool
@@ -52,16 +57,34 @@ public static class ToolShopBuilder
         name = "Pickaxe", type = ToolManager.ToolType.Pickaxe, rowKind = StoreItemRow.RowKind.BuyPickaxe,
         prefabField = "pickaxePrefab", itemField = "pickaxeItem", rowAfter = "Row - Speed Boots", gripY = 0.2f,
         mesh = PickaxeMesh, clip = "FarmerSwing", state = "Swing", action = PlayerStateControl.PlayerState.Mining, pose = SwingPose,
+        priceField = "pickaxePrice",
     };
     private static readonly Tool Axe = new Tool
     {
         name = "Axe", type = ToolManager.ToolType.Axe, rowKind = StoreItemRow.RowKind.BuyAxe,
         prefabField = "axePrefab", itemField = "axeItem", rowAfter = "Row - Pickaxe", gripY = 0.17f,
         mesh = AxeMesh, clip = "FarmerChop", state = "Chop", action = PlayerStateControl.PlayerState.Chopping, pose = ChopPose,
+        priceField = "axePrice",
     };
-    private static readonly Tool[] Tools = { Pickaxe, Axe };
+    private static readonly Tool Bucket = new Tool
+    {
+        name = "Bucket", type = ToolManager.ToolType.Bucket, rowKind = StoreItemRow.RowKind.BuyBucket,
+        prefabField = "bucketPrefab", itemField = "bucketItem", rowAfter = "Row - Axe", gripY = 0f,
+        mesh = BucketMesh, clip = "FarmerMilk", state = "Milk", action = PlayerStateControl.PlayerState.Milking, pose = MilkPose,
+        priceField = "bucketPrice", onShoulder = false, hangsUpright = true,
+        iconTurn = new Vector3(0f, 25f, 0f), iconStretch = Vector3.one,
+    };
+    private static readonly Tool Shears = new Tool
+    {
+        name = "Shears", type = ToolManager.ToolType.Shears, rowKind = StoreItemRow.RowKind.BuyShears,
+        prefabField = "shearsPrefab", itemField = "shearsItem", rowAfter = "Row - Bucket", gripY = 0.06f,
+        mesh = ShearsMesh, clip = "FarmerShear", state = "Shear", action = PlayerStateControl.PlayerState.Shearing, pose = ShearPose,
+        priceField = "shearsPrice", onShoulder = false,
+        iconTurn = new Vector3(0f, 0f, -40f), iconStretch = new Vector3(1.25f, 1f, 1.5f),
+    };
+    private static readonly Tool[] Tools = { Pickaxe, Axe, Bucket, Shears };
 
-    [MenuItem("Tools/Farm/Build Pickaxe and Axe")]
+    [MenuItem("Tools/Farm/Build Trader Tools")]
     public static void BuildAllMenu()
     {
         Debug.Log(BuildAll());
@@ -99,19 +122,20 @@ public static class ToolShopBuilder
     // ================================================================== meshes
 
     //UVs into Palette.png (16 px cells), the same cells the hoe and the sickle use
-    private static readonly Vector2 Wood = Cell(11, 0);//the hoe's handle
-    private static readonly Vector2 WoodDark = Cell(13, 0);//the hoe's end cap
-    private static readonly Vector2 Iron = Cell(3, 3);//the hoe's blade
-    private static readonly Vector2 IronDark = Cell(4, 3);//the hoe's neck
-    private static readonly Vector2 Steel = Cell(2, 5);//the sickle's bright edge
+    internal static readonly Vector2 Wood = Cell(11, 0);//the hoe's handle
+    internal static readonly Vector2 WoodDark = Cell(13, 0);//the hoe's end cap
+    internal static readonly Vector2 Iron = Cell(3, 3);//the hoe's blade
+    internal static readonly Vector2 IronDark = Cell(4, 3);//the hoe's neck
+    internal static readonly Vector2 Steel = Cell(2, 5);//the sickle's bright edge
+    private static readonly Vector2 Red = Cell(11, 1);//the shears' grips
 
-    private static Vector2 Cell(int column, int row)
+    internal static Vector2 Cell(int column, int row)
     {
         return new Vector2((column + 0.5f) / 16f, (row + 0.5f) / 16f);
     }
 
     //flat-shaded triangles, every one with its own three vertices (like the hoe and the sickle meshes)
-    private class MeshBuilder
+    internal class MeshBuilder
     {
         public readonly List<Vector3> v = new List<Vector3>();
         public readonly List<Vector2> uv = new List<Vector2>();
@@ -169,6 +193,26 @@ public static class ToolShopBuilder
             var c0 = new Vector3(0f, y0, zShift);
             var c1 = new Vector3(0f, y1, zShift);
             Loft(new List<Vector3[]> { Ring(c0, r0, sides), Ring(c1, r1, sides) }, new List<Vector3> { c0, c1 }, colour);
+        }
+
+        //a round bar along a path of points (the bucket's handle, the shears' finger loops)
+        public void Tube(List<Vector3> path, float radius, Vector2 colour, int sides = 6)
+        {
+            var rings = new List<Vector3[]>();
+            for (int p = 0; p < path.Count; p++)
+            {
+                Vector3 along = (path[Mathf.Min(p + 1, path.Count - 1)] - path[Mathf.Max(p - 1, 0)]).normalized;
+                Vector3 side = Vector3.Cross(along, Mathf.Abs(along.z) < 0.9f ? Vector3.forward : Vector3.up).normalized;
+                Vector3 up = Vector3.Cross(side, along).normalized;
+                var ring = new Vector3[sides];
+                for (int i = 0; i < sides; i++)
+                {
+                    float a = i * Mathf.PI * 2f / sides;
+                    ring[i] = path[p] + (side * Mathf.Cos(a) + up * Mathf.Sin(a)) * radius;
+                }
+                rings.Add(ring);
+            }
+            Loft(rings, path, colour);
         }
 
         private static Vector3[] Ring(Vector3 c, float r, int sides)
@@ -274,7 +318,74 @@ public static class ToolShopBuilder
         return mb.ToMesh("ToolAxe");
     }
 
-    private static Mesh SaveMesh(Mesh mesh, string name)
+    //the origin is the grip at the top of the bail handle; the pail hangs below it
+    private static Mesh BucketMesh()
+    {
+        var mb = new MeshBuilder();
+        const int sides = 12;
+        const float rim = -0.13f, bottom = -0.34f, topRadius = 0.13f, bottomRadius = 0.095f, wall = 0.012f;
+        for (int i = 0; i < sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / sides, b = (i + 1) * Mathf.PI * 2f / sides;
+            Vector3 da = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), db = new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b));
+            Vector3 mid = (da + db).normalized;
+            var middle = new Vector3(0f, (rim + bottom) * 0.5f, 0f);
+            //outside wall, rim, inside wall, and the two floors
+            Vector3 oa = da * topRadius + Vector3.up * rim, ob = db * topRadius + Vector3.up * rim;
+            Vector3 la = da * bottomRadius + Vector3.up * bottom, lb = db * bottomRadius + Vector3.up * bottom;
+            Vector3 ia = oa - da * wall, ib = ob - db * wall;
+            Vector3 fa = la - da * wall + Vector3.up * 0.015f, fb = lb - db * wall + Vector3.up * 0.015f;
+            mb.Tri(oa, ob, lb, middle, Steel);
+            mb.Tri(oa, lb, la, middle, Steel);
+            Vector3 under = new Vector3(0f, rim - 0.1f, 0f);
+            mb.Tri(oa, ob, ib, under, Iron);
+            mb.Tri(oa, ib, ia, under, Iron);
+            Vector3 outside = mid * 0.5f + Vector3.up * ((rim + bottom) * 0.5f);
+            mb.Tri(ia, ib, fb, outside, IronDark);
+            mb.Tri(ia, fb, fa, outside, IronDark);
+            mb.Tri(new Vector3(0f, bottom + 0.015f, 0f), fa, fb, new Vector3(0f, bottom, 0f), IronDark);
+            mb.Tri(new Vector3(0f, bottom, 0f), la, lb, new Vector3(0f, bottom + 0.1f, 0f), IronDark);
+        }
+        var bail = new List<Vector3>();
+        for (int i = 0; i <= 10; i++)
+        {
+            float a = Mathf.PI * i / 10f;
+            bail.Add(new Vector3(Mathf.Cos(a) * (topRadius - 0.004f), rim - 0.01f + Mathf.Sin(a) * -(rim - 0.01f), 0f));
+        }
+        mb.Tube(bail, 0.007f, IronDark);
+        mb.Tube(new List<Vector3> { new Vector3(-0.04f, 0f, 0f), new Vector3(0.04f, 0f, 0f) }, 0.018f, Wood, 8);//the grip
+        return mb.ToMesh("ToolBucket");
+    }
+
+    //spring-loaded sheep shears: two blades along +y, joined by a bow at the grip end
+    private static Mesh ShearsMesh()
+    {
+        var mb = new MeshBuilder();
+        foreach (int side in new[] { 1, -1 })
+        {
+            //the blade: a flat wedge from its shoulder to the point
+            Vector3[] Section(float y, float inner, float outer, float thick)
+            {
+                return new[] { new Vector3(side * outer, y, thick), new Vector3(side * inner, y, thick), new Vector3(side * inner, y, -thick), new Vector3(side * outer, y, -thick) };
+            }
+            var rings = new List<Vector3[]> { Section(0.17f, 0.008f, 0.07f, 0.007f), Section(0.28f, 0.006f, 0.058f, 0.006f), Section(0.42f, 0.004f, 0.01f, 0.003f) };
+            var centres = new List<Vector3> { new Vector3(side * 0.039f, 0.17f, 0f), new Vector3(side * 0.032f, 0.28f, 0f), new Vector3(side * 0.007f, 0.42f, 0f) };
+            mb.Loft(rings, centres, Steel);
+            //the shank back to the bow, with a red grip
+            mb.Tube(new List<Vector3> { new Vector3(side * 0.035f, 0.175f, 0f), new Vector3(side * 0.05f, 0.1f, 0f) }, 0.011f, IronDark);
+            mb.Tube(new List<Vector3> { new Vector3(side * 0.05f, 0.105f, 0f), new Vector3(side * 0.048f, 0.02f, 0f) }, 0.019f, Red, 8);
+        }
+        var bow = new List<Vector3>();
+        for (int i = 0; i <= 8; i++)
+        {
+            float a = Mathf.PI + Mathf.PI * i / 8f;
+            bow.Add(new Vector3(Mathf.Cos(a) * 0.048f, 0.02f + Mathf.Sin(a) * 0.055f, 0f));
+        }
+        mb.Tube(bow, 0.011f, IronDark);
+        return mb.ToMesh("ToolShears");
+    }
+
+    internal static Mesh SaveMesh(Mesh mesh, string name)
     {
         string path = MeshDir + "/" + name + ".asset";
         Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -314,10 +425,10 @@ public static class ToolShopBuilder
             var hoeSo = new SerializedObject(hoe);
             var so = new SerializedObject(held);
             so.FindProperty("popSeconds").floatValue = hoeSo.FindProperty("popSeconds").floatValue;
-            so.FindProperty("carryRotation").vector3Value = hoeSo.FindProperty("carryRotation").vector3Value;
-            so.FindProperty("carryOffset").vector3Value = hoeSo.FindProperty("carryOffset").vector3Value;
-            so.FindProperty("carryArmLift").floatValue = hoeSo.FindProperty("carryArmLift").floatValue;
-            so.FindProperty("carryHandTurn").floatValue = hoeSo.FindProperty("carryHandTurn").floatValue;
+            so.FindProperty("carryRotation").vector3Value = tool.onShoulder ? hoeSo.FindProperty("carryRotation").vector3Value : Vector3.zero;
+            so.FindProperty("carryOffset").vector3Value = tool.onShoulder ? hoeSo.FindProperty("carryOffset").vector3Value : Vector3.zero;
+            so.FindProperty("carryArmLift").floatValue = tool.onShoulder ? hoeSo.FindProperty("carryArmLift").floatValue : 0f;
+            so.FindProperty("carryHandTurn").floatValue = tool.onShoulder ? hoeSo.FindProperty("carryHandTurn").floatValue : 0f;
             so.FindProperty("carryBlendSeconds").floatValue = hoeSo.FindProperty("carryBlendSeconds").floatValue;
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -342,6 +453,8 @@ public static class ToolShopBuilder
             mr.sharedMaterial = Load<Material>(LowPolyMatPath);
             mr.shadowCastingMode = ShadowCastingMode.On;
             mr.receiveShadows = true;
+            if (tool.hangsUpright && model.GetComponent<HangUpright>() == null)
+                model.gameObject.AddComponent<HangUpright>();
             PrefabUtility.SaveAsPrefabAsset(root, path);
         }
         finally
@@ -366,8 +479,8 @@ public static class ToolShopBuilder
         var go = new GameObject("icon " + tool.name) { hideFlags = HideFlags.HideAndDontSave };
         var model = new GameObject("model") { hideFlags = HideFlags.HideAndDontSave };
         model.transform.SetParent(go.transform, false);
-        model.transform.localRotation = Quaternion.Euler(0f, 0f, -42f) * Quaternion.Euler(0f, 90f + 28f, 0f);
-        model.transform.localScale = new Vector3(2.1f, 0.85f, 1.35f);//chunkier, like the painted icons' thick handles
+        model.transform.localRotation = Quaternion.Euler(0f, 0f, tool.iconTurn.z) * Quaternion.Euler(tool.iconTurn.x, tool.iconTurn.y, 0f);
+        model.transform.localScale = tool.iconStretch;
         model.AddComponent<MeshFilter>().sharedMesh = mesh;
         model.AddComponent<MeshRenderer>().sharedMaterial = Load<Material>(LowPolyMatPath);
         Color[] px;
@@ -640,6 +753,44 @@ public static class ToolShopBuilder
         new Key { t = 1f, armL = RestArmL, armR = RestArmR, hand = RestHand },
     };
 
+    //milking: the farmer crouches with the bucket low in front and pulls with each hand in turn, then stands up
+    private static readonly Key[] MilkKeys =
+    {
+        new Key { t = 0f, armL = RestArmL, armR = RestArmR, hand = RestHand },
+        MilkKey(0.14f, -62f, -40f),
+        MilkKey(0.28f, -40f, -62f),
+        MilkKey(0.42f, -62f, -40f),
+        MilkKey(0.56f, -40f, -62f),
+        MilkKey(0.7f, -62f, -40f),
+        MilkKey(0.84f, -40f, -62f),
+        new Key { t = 1f, armL = RestArmL, armR = RestArmR, hand = RestHand },
+    };
+
+    private static Key MilkKey(float t, float left, float right)
+    {
+        return new Key { t = t, body = new Vector3(26f, 0f, 0f), head = new Vector3(8f, 0f, 0f), armL = new Vector3(left, 0f, -10f), armR = new Vector3(right, 0f, 10f), hand = new Vector3(-30f, 0f, 0f), legL = new Vector3(-34f, 0f, 0f), legR = new Vector3(22f, 0f, 0f), drop = 0.12f };
+    }
+
+    //shearing: bent over, the left hand steadies the sheep while the right works the shears in quick strokes
+    private static readonly Key[] ShearKeys =
+    {
+        new Key { t = 0f, armL = RestArmL, armR = RestArmR, hand = RestHand },
+        ShearKey(0.16f, -75f, 12f),
+        ShearKey(0.3f, -50f, -14f),
+        ShearKey(0.44f, -78f, 12f),
+        ShearKey(0.58f, -52f, -14f),
+        ShearKey(0.72f, -80f, 10f),
+        ShearKey(0.86f, -55f, -8f),
+        new Key { t = 1f, armL = RestArmL, armR = RestArmR, hand = RestHand },
+    };
+
+    private static Key ShearKey(float t, float reach, float turn)
+    {
+        return new Key { t = t, body = new Vector3(22f, turn * 0.4f, 0f), head = new Vector3(8f, 0f, 0f), armL = new Vector3(-58f, 0f, -8f), armR = new Vector3(reach, turn, 8f), hand = new Vector3(-10f, 0f, 0f), legL = new Vector3(-24f, 0f, 0f), legR = new Vector3(14f, 0f, 0f), drop = 0.08f };
+    }
+
+    private static Dictionary<string, Vector3> MilkPose(float t) { return Sample(MilkKeys, t); }
+    private static Dictionary<string, Vector3> ShearPose(float t) { return Sample(ShearKeys, t); }
     private static Dictionary<string, Vector3> SwingPose(float t) { return Sample(SwingKeys, t); }
     private static Dictionary<string, Vector3> ChopPose(float t) { return Sample(ChopKeys, t); }
 
@@ -788,7 +939,7 @@ public static class ToolShopBuilder
                 StoreItemRow row = t.GetComponent<StoreItemRow>();
                 var so = new SerializedObject(row);
                 so.FindProperty("kind").enumValueIndex = (int)tool.rowKind;
-                so.FindProperty(tool == Pickaxe ? "pickaxePrice" : "axePrice").intValue = ToolPrice;
+                so.FindProperty(tool.priceField).intValue = ToolPrice;
                 so.FindProperty("store").objectReferenceValue = store;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 t.Find("Icon").GetComponent<Image>().sprite = Load<Sprite>(SpriteDir + "/Icon" + tool.name + ".png");
