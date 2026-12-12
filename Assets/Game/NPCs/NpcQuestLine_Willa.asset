@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e437f307ed94af64aa14f2c71d7f006f, type: 3}
+  m_Name: NpcQuestLine_Willa
+  m_EditorClassIdentifier: FarmGame::NpcQuestLine
+  npcName: Granny Willa
+  allDoneLines:
+  - The garden's in good hands now, dear. Come by any time for a chat.
+  steps:
+  - objective: 
+    kind: 0
+    crop: {fileID: 0}
+    amount: 3
+    offerLines:
+    - Oh! A new face. This old garden hasn't seen a young farmer in years.
+    - Would you plant three seeds for me? Anything you like. The soil gets lonely.
+    reminderLines:
+    - Three seeds in the ground, dear. Any kind will do.
+    turnInLines:
+    - Lovely! I can feel the soil smiling already.
+    rewardCoins: 40
+    rewardSeedCrop: {fileID: 0}
+    rewardSeeds: 0
+  - objective: 
+    kind: 3
+    crop: {fileID: 11400000, guid: 5b37a65433264874388f6fd4c077e82d, type: 2}
+    amount: 3
+    offerLines:
+    - My late husband grew sunflowers along the fence every summer.
+    - Could you bring me three? I'd like to see them again.
+    reminderLines:
+    - Take your time. Sunflowers can't be rushed.
+    turnInLines:
+    - Oh, they're beautiful. Thank you, dear. Here, take these for your trouble.
+    rewardCoins: 60
+    rewardSeedCrop: {fileID: 11400000, guid: bffe4049ca0da0145b1212957afe7e66, type: 2}
+    rewardSeeds: 2
+  - objective: 
+    kind: 1
+    crop: {fileID: 0}
+    amount: 5
+    offerLines:
+    - One last thing. A garden isn't alive until it gives something back.
+    - Harvest five crops, any kind, and I'll share my lucky seeds with you.
+    reminderLines:
+    - Five crops from the ground. You can do it.
+    turnInLines:
+    - Five crops! Now it's a real garden again. These seeds are my lucky ones.
+    rewardCoins: 120
+    rewardSeedCrop: {fileID: 11400000, guid: 087e9ba0d87f3644f941f50a8ec5c4e8, type: 2}
+    rewardSeeds: 3

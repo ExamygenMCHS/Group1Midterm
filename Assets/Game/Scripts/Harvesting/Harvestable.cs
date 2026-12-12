@@ -239,6 +239,7 @@ public class Harvestable : WorldInteractable
         if (k.resource != null)
         {
             inventory.AddResource(k.resource, amount);
+            NpcQuestEvents.Foraged(k.resource, amount);//NPC quest lines: something was foraged
             return "+" + amount + " " + k.resource.displayName;
         }
         if (k.seedPool == null || k.seedPool.Length == 0)

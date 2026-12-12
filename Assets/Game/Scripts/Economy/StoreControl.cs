@@ -180,6 +180,7 @@ public class StoreControl : MonoBehaviour
         QuestBoard.Report(QuestType.Sell, crop, amount);//quest board: crops were sold
         PlaySound(saleSound);
         feedbackMessage.Show("Sold " + amount + " " + crop.NameFor(amount).ToLower() + " for $ " + earned + ".");
+        QuestBoard.Report(QuestType.Sell, crop, amount);//quest board: crops were sold
         return true;
     }
 

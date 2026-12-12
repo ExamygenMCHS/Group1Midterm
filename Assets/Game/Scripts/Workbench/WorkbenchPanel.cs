@@ -231,6 +231,7 @@ public class WorkbenchPanel : MonoBehaviour
             ShowMessage("Not enough: you need " + Missing(recipe) + ".", Short);
             return false;
         }
+        NpcQuestEvents.Crafted(recipe);//NPC quest lines: this recipe was crafted
         if (owner != null)
             owner.PlayCraftSound();
         ShowMessage(recipe.CraftedMessage(), Done);

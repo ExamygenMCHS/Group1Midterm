@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e437f307ed94af64aa14f2c71d7f006f, type: 3}
+  m_Name: NpcQuestLine_Pip
+  m_EditorClassIdentifier: FarmGame::NpcQuestLine
+  npcName: Little Pip
+  allDoneLines:
+  - I told everyone about the secret. Nobody believed me!
+  steps:
+  - objective: 
+    kind: 0
+    crop: {fileID: 0}
+    amount: 2
+    offerLines:
+    - Hi! Are you a farmer? Can I watch you plant stuff?
+    - Plant two seeds and I'll tell you a secret.
+    reminderLines:
+    - Two seeds! Come on, I'm watching!
+    turnInLines:
+    - Whoa, you're fast! I'll tell you the secret soon. Keep going!
+    rewardCoins: 25
+    rewardSeedCrop: {fileID: 0}
+    rewardSeeds: 0
+  - objective: 
+    kind: 1
+    crop: {fileID: 0}
+    amount: 3
+    offerLines:
+    - Okay, now you wait for them to grow. Then pull them up!
+    - Harvest three crops. Then you're a real farmer.
+    reminderLines:
+    - Three crops. Plants take their time, you know.
+    turnInLines:
+    - Three crops! That's so cool. Almost secret time...
+    rewardCoins: 50
+    rewardSeedCrop: {fileID: 0}
+    rewardSeeds: 0
+  - objective: 
+    kind: 2
+    crop: {fileID: 0}
+    amount: 5
+    offerLines:
+    - I want a lemonade stand someday, but I need money.
+    - Sell five crops at the trader and I'll tell you the secret. Promise!
+    reminderLines:
+    - Five crops at the trader. You'll get coins, I'll get lemons!
+    turnInLines:
+    - The secret is... talk to your plants. They like it. That's what Granny Willa says. Bye!
+    rewardCoins: 80
+    rewardSeedCrop: {fileID: 11400000, guid: 087e9ba0d87f3644f941f50a8ec5c4e8, type: 2}
+    rewardSeeds: 2

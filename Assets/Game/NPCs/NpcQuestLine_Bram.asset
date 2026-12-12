@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e437f307ed94af64aa14f2c71d7f006f, type: 3}
+  m_Name: NpcQuestLine_Bram
+  m_EditorClassIdentifier: FarmGame::NpcQuestLine
+  npcName: Baker Bram
+  allDoneLines:
+  - Best pie in the valley, and it's thanks to you!
+  steps:
+  - objective: 
+    kind: 3
+    crop: {fileID: 11400000, guid: 087e9ba0d87f3644f941f50a8ec5c4e8, type: 2}
+    amount: 3
+    offerLines:
+    - Ah, perfect timing! My soup of the day needs tomatoes.
+    - My supplier went fishing. Can you bring me three?
+    reminderLines:
+    - Three tomatoes, fresh from your farm. The soup is waiting.
+    turnInLines:
+    - Fresh and firm, just right! The soup will be a hit.
+    rewardCoins: 60
+    rewardSeedCrop: {fileID: 0}
+    rewardSeeds: 0
+  - objective: 
+    kind: 3
+    crop: {fileID: 11400000, guid: bffe4049ca0da0145b1212957afe7e66, type: 2}
+    amount: 2
+    offerLines:
+    - 'Now I''m planning a pie for the festival: pumpkin pie.'
+    - Two pumpkins and I'll make it worth your while.
+    reminderLines:
+    - Two pumpkins, please. The oven's already hot.
+    turnInLines:
+    - What a beauty! This pie will be legendary.
+    rewardCoins: 120
+    rewardSeedCrop: {fileID: 0}
+    rewardSeeds: 0
+  - objective: 
+    kind: 2
+    crop: {fileID: 0}
+    amount: 6
+    offerLines:
+    - The festival crowd will want ingredients too.
+    - Sell six crops at the wandering trader. If everyone's selling, everyone's baking!
+    reminderLines:
+    - Six crops sold at the trader. Keep the market busy!
+    turnInLines:
+    - Word is the market's never been so busy. Here's your cut of the festival.
+    rewardCoins: 150
+    rewardSeedCrop: {fileID: 11400000, guid: bffe4049ca0da0145b1212957afe7e66, type: 2}
+    rewardSeeds: 2

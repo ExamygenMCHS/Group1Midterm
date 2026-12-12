@@ -94,8 +94,12 @@ public class QuestBoard : MonoBehaviour
     // ------------------------------------------------------------------
     // Public API
     // ------------------------------------------------------------------
+    // Anyone (e.g. the NPC quest givers) can listen to every reported action.
+    public static event Action<QuestType, PlantData, int> ActionReported;
+
     public static void Report(QuestType type, PlantData crop, int amount = 1)
     {
+        if (amount > 0 && ActionReported != null) ActionReported(type, crop, amount);
         if (Instance != null) Instance.AddProgress(type, crop, amount);
     }
 

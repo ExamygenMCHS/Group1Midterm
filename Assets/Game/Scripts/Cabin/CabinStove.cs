@@ -90,6 +90,7 @@ public class CabinStove : WorldInteractable
             statusText.text = "Bring the ingredients in your bag.    R   Change recipe";
             return;
         }
+        NpcQuestEvents.MealCooked(Dish.ToString());//NPC quest lines: a meal was packed
         if (stoveAudio != null && cookingSound != null)
             stoveAudio.PlayOneShot(cookingSound);
         statusText.text = "Meal packed.    G   Eat       R   Change recipe";
